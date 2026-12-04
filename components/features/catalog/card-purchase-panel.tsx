@@ -22,6 +22,8 @@ interface CardPurchasePanelProps {
   pricingOptions: PricingOption[];
   isOutOfStock: boolean;
   vatRate?: number;
+  /** Kategori ve üst kategori kimlikleri (kategori bazlı ücretsiz kargo). */
+  categoryIds?: string[];
 }
 
 const buttonClassName =
@@ -38,6 +40,7 @@ export function CardPurchasePanel({
   pricingOptions,
   isOutOfStock,
   vatRate,
+  categoryIds,
 }: CardPurchasePanelProps) {
   const { addItem } = useCart();
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -63,6 +66,7 @@ export function CardPurchasePanel({
       price: selected.price,
       bulkTiers: selected.bulkTiers,
       vatRate,
+      categoryIds,
       quantity,
     });
     setQuantity(1);

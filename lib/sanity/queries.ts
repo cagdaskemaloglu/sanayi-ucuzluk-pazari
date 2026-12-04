@@ -108,6 +108,8 @@ export const SITE_SETTINGS_QUERY = groq`
     freeReturns,
     shippingCutoffHour,
     freeShippingBannerText,
+    "freeShippingCategoryIds": freeShippingCategories[]._ref,
+    "freeShippingCategoryTitles": freeShippingCategories[]->title,
     sundayShipping
   }
 `;

@@ -17,7 +17,13 @@ import { UNIT_LABELS, formatPrice } from "@/lib/pricing";
 import { buildWhatsappMessage, buildWhatsappUrl } from "@/lib/whatsapp";
 import { SITE_CONFIG } from "@/lib/constants";
 import { generateWhatsappRequestNumber } from "@/lib/orders/status";
-import { calculateShippingFee, type ShippingSettings } from "@/lib/shipping";
+import {
+  calculateShippingFee,
+  freeShippingCategoryLabel,
+  freeShippingEligibleTotal,
+  remainingForFreeShipping as getRemainingForFreeShipping,
+  type ShippingSettings,
+} from "@/lib/shipping";
 
 interface CartSheetProps {
   whatsappNumber?: string;
@@ -60,14 +66,19 @@ export function CartSheet({ whatsappNumber, shipping }: CartSheetProps) {
   const number = whatsappNumber || SITE_CONFIG.whatsappNumber;
   // Online ödemede eklenecek kargo (WhatsApp siparişlerinde kargo ayrıca
   // konuşulduğu için WhatsApp tutarına eklenmez).
-  const shippingFee = calculateShippingFee(totalPriceIncludingVat, shipping);
+  // Ücretsiz kargo limitine yalnızca kampanyalı kategorilerin ürünleri sayılır.
+  const eligibleTotal = freeShippingEligibleTotal(
+    itemsWithVat.map((item) => ({
+      categoryIds: item.categoryIds,
+      totalIncludingVat: item.lineTotalIncludingVat,
+    })),
+    shipping
+  );
+  const shippingFee = calculateShippingFee(eligibleTotal, shipping);
   const onlineTotal =
     Math.round((totalPriceIncludingVat + shippingFee) * 100) / 100;
-  const freeThreshold = shipping?.freeShippingThreshold;
   const remainingForFreeShipping =
-    shippingFee > 0 && freeThreshold
-      ? Math.round((freeThreshold - totalPriceIncludingVat) * 100) / 100
-      : 0;
+    shippingFee > 0 ? getRemainingForFreeShipping(eligibleTotal, shipping) : 0;
   const canSend = items.length > 0 && isVerified;
 
   function handleSendToWhatsapp() {
@@ -350,6 +361,7 @@ export function CartSheet({ whatsappNumber, shipping }: CartSheetProps) {
                 </div>
                 {remainingForFreeShipping > 0 && (
                   <p className="mt-1 text-xs font-medium text-green-700">
+                    {freeShippingCategoryLabel(shipping)}
                     {formatPrice(remainingForFreeShipping)} daha ekleyin, kargo
                     ücretsiz olsun.
                   </p>

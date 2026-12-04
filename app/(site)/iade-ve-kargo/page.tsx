@@ -25,6 +25,7 @@ export default async function IadeVeKargoPage() {
   const maxDays = settings?.deliveryMaxDays;
   const returnDays = settings?.returnDays ?? DEFAULT_RETURN_DAYS;
   const freeReturns = settings?.freeReturns;
+  const freeCategories = settings?.freeShippingCategoryTitles?.filter(Boolean) ?? [];
 
   const hasShippingFee = shippingFee !== undefined && shippingFee !== null;
   const hasFreeThreshold =
@@ -45,8 +46,19 @@ export default async function IadeVeKargoPage() {
               {hasFreeThreshold && (
                 <>
                   {" "}
-                  <strong>{formatPrice(freeThreshold)}</strong> ve üzeri
-                  siparişlerde kargo ücretsizdir.
+                  {freeCategories.length > 0 ? (
+                    <>
+                      Sepetinizdeki <strong>{freeCategories.join(", ")}</strong>{" "}
+                      ürünlerinin toplamı <strong>{formatPrice(freeThreshold)}</strong>{" "}
+                      ve üzeri olduğunda siparişinizin tamamı ücretsiz kargoyla
+                      gönderilir.
+                    </>
+                  ) : (
+                    <>
+                      <strong>{formatPrice(freeThreshold)}</strong> ve üzeri
+                      siparişlerde kargo ücretsizdir.
+                    </>
+                  )}
                 </>
               )}
             </p>

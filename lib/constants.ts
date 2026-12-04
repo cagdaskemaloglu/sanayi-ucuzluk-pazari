@@ -12,4 +12,5 @@ export const SITE_CONFIG = {
 
 // v2: kutu/koli fiyatları adet başı girilmeye başlandı; eski sepetlerdeki
 // fiyatlar geçersiz olduğu için anahtar değişti (eski sepetler sıfırlanır).
-export const CART_STORAGE_KEY = "sup-cart-v2";
+// v3: sepet ürünlerine kategori bilgisi eklendi (kategori bazlı ücretsiz kargo).
+export const CART_STORAGE_KEY = "sup-cart-v3";

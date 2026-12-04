@@ -11,7 +11,7 @@ import {
   type CheckoutItemInput,
 } from "@/lib/checkout/compute-lines";
 import { getProductsByIds, getSiteSettings } from "@/lib/sanity/fetchers";
-import { calculateShippingFee } from "@/lib/shipping";
+import { calculateShippingFee, freeShippingEligibleTotal } from "@/lib/shipping";
 import { isValidProvinceDistrict } from "@/lib/data/tr-locations";
 import { getCurrentCustomerSession } from "@/lib/auth/options";
 import { findCustomerById } from "@/lib/auth/customers";
@@ -183,7 +183,24 @@ export async function POST(request: NextRequest) {
   const { lines, totals } = checkout;
 
   // Kargo ücreti de sunucuda, Site Ayarları'ndaki güncel değerle hesaplanır.
-  const shippingFee = calculateShippingFee(totals.totalIncludingVat, siteSettings);
+  // Ücretsiz kargo limitine yalnızca kampanyalı kategorilerin ürünleri sayılır
+  // (kategori bilgisi tarayıcıdan değil, Sanity'deki üründen alınır).
+  const categoryIdsByProduct = new Map(
+    products.map((product) => [
+      product._id,
+      [product.category?._id, product.category?.parent?._id].filter(
+        (id): id is string => Boolean(id)
+      ),
+    ])
+  );
+  const eligibleTotal = freeShippingEligibleTotal(
+    lines.map((line) => ({
+      categoryIds: categoryIdsByProduct.get(line.productId),
+      totalIncludingVat: line.lineTotalIncludingVat,
+    })),
+    siteSettings
+  );
+  const shippingFee = calculateShippingFee(eligibleTotal, siteSettings);
   const grandTotal = Math.round((totals.totalIncludingVat + shippingFee) * 100) / 100;
 
   const userIp = await resolveUserIp(request);

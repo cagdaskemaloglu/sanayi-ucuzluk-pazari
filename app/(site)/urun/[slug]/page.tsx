@@ -112,7 +112,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
               "@type": "Organization",
               name: siteSettings?.siteTitle || "Sanayi Ucuzluk Pazarı",
             },
-            shippingDetails: buildShippingDetails(siteSettings, offerPrice),
+            shippingDetails: buildShippingDetails(siteSettings, offerPrice, [
+              product.category?._id,
+              product.category?.parent?._id,
+            ]),
             hasMerchantReturnPolicy: buildReturnPolicy(siteSettings),
           }
         : undefined,
@@ -214,6 +217,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
               pricingOptions={product.pricingOptions}
               isOutOfStock={isOutOfStock}
               vatRate={product.vatRate}
+              categoryIds={[product.category?._id, product.category?.parent?._id].filter(
+                (id): id is string => Boolean(id)
+              )}
             />
           </div>
         </div>

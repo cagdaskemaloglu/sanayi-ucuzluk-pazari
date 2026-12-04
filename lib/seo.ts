@@ -1,6 +1,6 @@
 import { SITE_CONFIG } from "@/lib/constants";
 import { UNIT_LABELS, getAmountIncludingVat } from "@/lib/pricing";
-import { calculateShippingFee } from "@/lib/shipping";
+import { calculateShippingFee, isFreeShippingEligible } from "@/lib/shipping";
 import type { PricingOption, SiteSettings } from "@/lib/sanity/types";
 
 export function absoluteUrl(path = "/"): string {
@@ -57,12 +57,16 @@ export const DEFAULT_RETURN_DAYS = 14;
  */
 export function buildShippingDetails(
   siteSettings: SiteSettings | null | undefined,
-  orderPrice: number
+  orderPrice: number,
+  /** Ürünün kategori + üst kategori kimlikleri (kategori bazlı ücretsiz kargo). */
+  categoryIds?: (string | null | undefined)[]
 ) {
   const fee = siteSettings?.shippingFee;
   if (fee === undefined || fee === null) return undefined;
 
-  const rate = calculateShippingFee(orderPrice, siteSettings);
+  // Kampanya dışı kategorideki ürün tek başına ücretsiz kargoya hak kazanmaz.
+  const eligible = isFreeShippingEligible(categoryIds, siteSettings);
+  const rate = calculateShippingFee(eligible ? orderPrice : 0, siteSettings);
 
   const minDays = siteSettings?.deliveryMinDays;
   const maxDays = siteSettings?.deliveryMaxDays;

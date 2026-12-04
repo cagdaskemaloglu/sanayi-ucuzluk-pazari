@@ -21,7 +21,9 @@ export function FreeShippingBar({ siteSettings }: { siteSettings: SiteSettings |
     // Mağaza sahibinin yazısı; {limit} yerine güncel limit konur.
     message = customText
       ? customText.replace(/\{limit\}/gi, formatPrice(threshold))
-      : `${formatPrice(threshold)} ve üzeri siparişlerde kargo ücretsiz!`;
+      : siteSettings?.freeShippingCategoryTitles?.length
+        ? `${formatPrice(threshold)} ve üzeri ${siteSettings.freeShippingCategoryTitles.join(", ")} siparişlerinde kargo ücretsiz!`
+        : `${formatPrice(threshold)} ve üzeri siparişlerde kargo ücretsiz!`;
   }
 
   if (!message) return null;

@@ -92,6 +92,8 @@ export interface SiteSettings {
   freeReturns?: boolean;
   shippingCutoffHour?: number;
   freeShippingBannerText?: string;
+  freeShippingCategoryIds?: string[];
+  freeShippingCategoryTitles?: string[];
   sundayShipping?: boolean;
 }
 

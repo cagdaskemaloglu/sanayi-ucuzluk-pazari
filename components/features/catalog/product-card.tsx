@@ -53,6 +53,9 @@ export function ProductCard({ product }: { product: ProductListItem }) {
         {!isOutOfStock && <ShippingDayBadge />}
 
         <CardPurchasePanel
+          categoryIds={[product.category?._id, product.category?.parent?._id].filter(
+            (id): id is string => Boolean(id)
+          )}
           productId={product._id}
           productSlug={product.slug}
           productName={product.name}

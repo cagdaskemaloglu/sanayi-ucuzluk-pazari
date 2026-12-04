@@ -5,7 +5,13 @@ import Link from "next/link";
 import { useCart } from "@/lib/cart/cart-context";
 import { formatPrice } from "@/lib/pricing";
 import { PaytrCheckoutFrame } from "@/components/features/checkout/paytr-checkout-frame";
-import { calculateShippingFee, type ShippingSettings } from "@/lib/shipping";
+import {
+  calculateShippingFee,
+  freeShippingCategoryLabel,
+  freeShippingEligibleTotal,
+  remainingForFreeShipping as getRemainingForFreeShipping,
+  type ShippingSettings,
+} from "@/lib/shipping";
 import { TR_PROVINCES, getDistricts } from "@/lib/data/tr-locations";
 
 interface BuyerForm {
@@ -106,15 +112,22 @@ export function OdemeClient({ shipping, member }: OdemeClientProps) {
     customerAddress,
     customerPhone,
     hydrated,
+    itemsWithVat,
     totalPriceIncludingVat,
   } = useCart();
   // Gösterim içindir; tahsil edilen tutar sunucuda aynı fonksiyonla
   // Sanity'deki güncel fiyatlarla yeniden hesaplanır.
-  const shippingFee = calculateShippingFee(totalPriceIncludingVat, shipping);
+  const eligibleTotal = freeShippingEligibleTotal(
+    itemsWithVat.map((item) => ({
+      categoryIds: item.categoryIds,
+      totalIncludingVat: item.lineTotalIncludingVat,
+    })),
+    shipping
+  );
+  const shippingFee = calculateShippingFee(eligibleTotal, shipping);
   const grandTotal = Math.round((totalPriceIncludingVat + shippingFee) * 100) / 100;
-  const threshold = shipping.freeShippingThreshold;
   const remainingForFreeShipping =
-    shippingFee > 0 && threshold ? threshold - totalPriceIncludingVat : 0;
+    shippingFee > 0 ? getRemainingForFreeShipping(eligibleTotal, shipping) : 0;
 
   // Öncelik: üyenin kayıtlı bilgileri, boş kalanlar sepete yazılanlardan.
   const [form, setForm] = useState<BuyerForm>(() => {
@@ -245,8 +258,9 @@ export function OdemeClient({ shipping, member }: OdemeClientProps) {
         </div>
         {remainingForFreeShipping > 0 && (
           <p className="pt-1 text-xs text-green-700">
-            {formatPrice(Math.round(remainingForFreeShipping * 100) / 100)} daha
-            ekleyin, kargo ücretsiz olsun.
+            {freeShippingCategoryLabel(shipping)}
+            {formatPrice(remainingForFreeShipping)} daha ekleyin, kargo
+            ücretsiz olsun.
           </p>
         )}
       </div>

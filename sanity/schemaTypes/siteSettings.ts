@@ -170,6 +170,18 @@ export const siteSettingsType = defineType({
       validation: (Rule) => Rule.min(0),
     }),
     defineField({
+      name: "freeShippingCategories",
+      title: "Ücretsiz Kargo Geçerli Kategoriler",
+      description:
+        "Ücretsiz kargo kampanyası yalnızca bu kategorilerdeki ürünlerde " +
+        "geçerli olsun istiyorsanız seçin (ana kategori seçilirse alt " +
+        "kategorileri de dahildir). Sepette yalnızca bu ürünlerin toplamı " +
+        "limite sayılır; limit aşılırsa siparişin tamamı ücretsiz kargoyla " +
+        "gider. Boş bırakılırsa kampanya tüm ürünlerde geçerlidir.",
+      type: "array",
+      of: [{ type: "reference", to: [{ type: "category" }] }],
+    }),
+    defineField({
       name: "freeShippingBannerText",
       title: "Ücretsiz Kargo Şeridi Yazısı",
       description:

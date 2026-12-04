@@ -19,6 +19,8 @@ interface ProductPricingSelectorProps {
   pricingOptions: PricingOption[];
   isOutOfStock: boolean;
   vatRate?: number;
+  /** Kategori ve üst kategori kimlikleri (kategori bazlı ücretsiz kargo). */
+  categoryIds?: string[];
 }
 
 export function ProductPricingSelector({
@@ -29,6 +31,7 @@ export function ProductPricingSelector({
   pricingOptions,
   isOutOfStock,
   vatRate,
+  categoryIds,
 }: ProductPricingSelectorProps) {
   const { addItem } = useCart();
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -55,6 +58,7 @@ export function ProductPricingSelector({
       price: selected.price,
       bulkTiers: selected.bulkTiers,
       vatRate,
+      categoryIds,
       quantity,
     });
     setQuantity(1);

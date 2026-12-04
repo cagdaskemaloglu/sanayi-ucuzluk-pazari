@@ -1,7 +1,7 @@
 import { getProductsForFeed, getSiteSettings } from "@/lib/sanity/fetchers";
 import { urlForImage } from "@/lib/sanity/image";
 import { SITE_CONFIG } from "@/lib/constants";
-import { calculateShippingFee } from "@/lib/shipping";
+import { calculateShippingFee, isFreeShippingEligible } from "@/lib/shipping";
 import {
   absoluteUrl,
   getPrimaryPricingOption,
@@ -72,7 +72,12 @@ export async function GET() {
         shipping =
           "      <g:shipping>\n" +
           "        <g:country>TR</g:country>\n" +
-          `        <g:price>${calculateShippingFee(price, siteSettings).toFixed(2)} TRY</g:price>\n` +
+          `        <g:price>${calculateShippingFee(
+            isFreeShippingEligible([product.category?._id, product.category?.parent?._id], siteSettings)
+              ? price
+              : 0,
+            siteSettings
+          ).toFixed(2)} TRY</g:price>\n` +
           "      </g:shipping>\n";
       }
 
