@@ -27,10 +27,10 @@ export const orderType = defineType({
       name: "status",
       title: "Durum",
       description:
-        "Durumu değiştirip PUBLISH'e bastığınızda müşteriye otomatik e-posta " +
-        "gider (Hazırlanıyor, Kargolandı, Teslim Edildi, İptal / İade). " +
-        "'Ödeme Bekleniyor', 'Yeni Sipariş' ve 'Ödeme Başarısız' durumlarını " +
-        "ödeme sistemi kendisi yazar.",
+        "Durumu değiştirip PUBLISH'e bastığınızda müşteriye (e-postası " +
+        "varsa) otomatik e-posta gider (Hazırlanıyor, Kargolandı, Teslim " +
+        "Edildi, İptal / İade). 'WhatsApp Talebi', 'Ödeme Bekleniyor', " +
+        "'Yeni Sipariş' ve 'Ödeme Başarısız' durumlarını sistem kendisi yazar.",
       type: "string",
       group: "durum",
       options: {
@@ -38,6 +38,29 @@ export const orderType = defineType({
         layout: "radio",
       },
       initialValue: "pending",
+    }),
+    defineField({
+      name: "channel",
+      title: "Sipariş Kanalı",
+      type: "string",
+      group: "durum",
+      readOnly: true,
+      options: {
+        list: [
+          { title: "💳 Kartla ödeme (site)", value: "online" },
+          { title: "💬 WhatsApp", value: "whatsapp" },
+        ],
+      },
+    }),
+    defineField({
+      name: "customerNote",
+      title: "Müşterinin Mesajı",
+      description: "Müşterinin sepette yazdığı not (WhatsApp talepleri).",
+      type: "text",
+      rows: 2,
+      group: "durum",
+      readOnly: true,
+      hidden: ({ document }) => !document?.customerNote,
     }),
     defineField({
       name: "carrier",

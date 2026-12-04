@@ -42,7 +42,8 @@ export const structure: StructureResolver = (S) =>
             .id("orders-by-status")
             .title("Siparişler")
             .items([
-              orderList(S, "orders-new", "🆕 Yeni Siparişler", 'status == "paid"'),
+              orderList(S, "orders-new", "🆕 Yeni Siparişler (kartla ödendi)", 'status == "paid"'),
+              orderList(S, "orders-whatsapp", "💬 WhatsApp Talepleri", 'status == "whatsapp"'),
               orderList(S, "orders-preparing", "📦 Hazırlanıyor", 'status == "preparing"'),
               orderList(S, "orders-shipped", "🚚 Kargoda", 'status == "shipped"'),
               orderList(S, "orders-delivered", "✅ Teslim Edildi", 'status == "delivered"'),
@@ -69,7 +70,21 @@ export const structure: StructureResolver = (S) =>
             .defaultOrdering([{ field: "_createdAt", direction: "desc" }])
         ),
       S.divider(),
+      // Kategoriler sitedeki menüyle aynı sırada (Sıralama numarasına göre).
+      S.listItem()
+        .id("category")
+        .title("Kategoriler")
+        .schemaType("category")
+        .child(
+          S.documentTypeList("category")
+            .title("Kategoriler (menü sırasıyla)")
+            .defaultOrdering([
+              { field: "order", direction: "asc" },
+              { field: "title", direction: "asc" },
+            ])
+        ),
       ...S.documentTypeListItems().filter(
-        (listItem) => !["siteSettings", "order", "customer"].includes(listItem.getId() ?? "")
+        (listItem) =>
+          !["siteSettings", "order", "customer", "category"].includes(listItem.getId() ?? "")
       ),
     ]);

@@ -6,8 +6,9 @@ import { normalizeEmail } from "./password";
 // E-posta eşleşmesi güvenlidir çünkü oturum yalnızca doğrulanmış e-postayla
 // açılabilir (şifreli hesaplarda doğrulama linki, Google'da Google doğrular).
 // Ödemesi tamamlanmamış (pending) ve başarısız (failed) denemeler gösterilmez.
+// Giriş yapılmışken WhatsApp'a gönderilen talepler de listelenir.
 
-const VISIBLE_STATUSES = ["paid", "preparing", "shipped", "delivered", "cancelled"];
+const VISIBLE_STATUSES = ["whatsapp", "paid", "preparing", "shipped", "delivered", "cancelled"];
 
 const OWNERSHIP_FILTER = `_type == "order"
   && status in $statuses

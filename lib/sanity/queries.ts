@@ -1,7 +1,7 @@
 import { groq } from "next-sanity";
 
 export const CATEGORIES_QUERY = groq`
-  *[_type == "category"] | order(order asc) {
+  *[_type == "category"] | order(coalesce(order, 99999) asc, lower(title) asc) {
     _id,
     title,
     "slug": slug.current,
@@ -107,6 +107,7 @@ export const SITE_SETTINGS_QUERY = groq`
     returnDays,
     freeReturns,
     shippingCutoffHour,
+    freeShippingBannerText,
     sundayShipping
   }
 `;

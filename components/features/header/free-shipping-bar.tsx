@@ -9,11 +9,19 @@ export function FreeShippingBar({ siteSettings }: { siteSettings: SiteSettings |
   const fee = siteSettings?.shippingFee;
   const threshold = siteSettings?.freeShippingThreshold;
 
+  const customText = siteSettings?.freeShippingBannerText?.trim();
+  const hasThreshold = typeof threshold === "number" && threshold > 0;
+
   let message: string | null = null;
   if (fee === 0) {
-    message = "Tüm siparişlerde kargo ücretsiz!";
-  } else if (typeof fee === "number" && fee > 0 && typeof threshold === "number" && threshold > 0) {
-    message = `${formatPrice(threshold)} ve üzeri siparişlerde kargo ücretsiz!`;
+    message = customText
+      ? customText.replace(/\{limit\}/gi, "")
+      : "Tüm siparişlerde kargo ücretsiz!";
+  } else if (typeof fee === "number" && fee > 0 && hasThreshold) {
+    // Mağaza sahibinin yazısı; {limit} yerine güncel limit konur.
+    message = customText
+      ? customText.replace(/\{limit\}/gi, formatPrice(threshold))
+      : `${formatPrice(threshold)} ve üzeri siparişlerde kargo ücretsiz!`;
   }
 
   if (!message) return null;

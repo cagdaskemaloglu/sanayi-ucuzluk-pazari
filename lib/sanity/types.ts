@@ -91,6 +91,7 @@ export interface SiteSettings {
   returnDays?: number;
   freeReturns?: boolean;
   shippingCutoffHour?: number;
+  freeShippingBannerText?: string;
   sundayShipping?: boolean;
 }
 

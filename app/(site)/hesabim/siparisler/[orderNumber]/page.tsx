@@ -39,7 +39,8 @@ export default async function SiparisDetayPage({ params }: { params: { orderNumb
   const order = await getCustomerOrder({ id: session.id, email: session.email }, orderNumber);
   if (!order) notFound();
 
-  const stepIndex = STEPS.findIndex((step) => step.status === order.status);
+  // WhatsApp talebi henüz "sipariş alındı" adımına gelmemiş sayılır.
+  const stepIndex = order.status === "whatsapp" ? -1 : STEPS.findIndex((step) => step.status === order.status);
   const trackingUrl = safeHttpUrl(order.trackingUrl);
   const created = new Date(order.createdAt).toLocaleString("tr-TR", {
     dateStyle: "long",

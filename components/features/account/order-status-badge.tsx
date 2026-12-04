@@ -2,6 +2,7 @@ import { orderStatusTitle } from "@/lib/orders/status";
 import { cn } from "@/lib/utils";
 
 const TONES: Record<string, string> = {
+  whatsapp: "bg-green-50 text-green-700 border-green-200",
   paid: "bg-blue-50 text-blue-700 border-blue-200",
   preparing: "bg-amber-50 text-amber-800 border-amber-200",
   shipped: "bg-indigo-50 text-indigo-700 border-indigo-200",
@@ -11,6 +12,7 @@ const TONES: Record<string, string> = {
 
 // Müşteriye gösterilen etiketler (Studio'daki "Yeni Sipariş" yerine "Sipariş Alındı").
 const CUSTOMER_LABELS: Record<string, string> = {
+  whatsapp: "💬 WhatsApp ile iletildi",
   paid: "✔️ Sipariş Alındı",
 };
 

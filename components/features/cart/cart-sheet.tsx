@@ -16,6 +16,7 @@ import { useCart } from "@/lib/cart/cart-context";
 import { UNIT_LABELS, formatPrice } from "@/lib/pricing";
 import { buildWhatsappMessage, buildWhatsappUrl } from "@/lib/whatsapp";
 import { SITE_CONFIG } from "@/lib/constants";
+import { generateWhatsappRequestNumber } from "@/lib/orders/status";
 import { calculateShippingFee, type ShippingSettings } from "@/lib/shipping";
 
 interface CartSheetProps {
@@ -50,7 +51,11 @@ export function CartSheet({ whatsappNumber, shipping }: CartSheetProps) {
     totalPriceIncludingVat,
   } = useCart();
 
-  const [isVerified, setIsVerified] = useState(!turnstileRequired);
+  // Turnstile kodu burada doğrulanmaz; WhatsApp talebini kaydeden API
+  // rotası doğrular (kodlar tek kullanımlık).
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileKey, setTurnstileKey] = useState(0);
+  const isVerified = !turnstileRequired || Boolean(turnstileToken);
 
   const number = whatsappNumber || SITE_CONFIG.whatsappNumber;
   // Online ödemede eklenecek kargo (WhatsApp siparişlerinde kargo ayrıca
@@ -68,6 +73,7 @@ export function CartSheet({ whatsappNumber, shipping }: CartSheetProps) {
   function handleSendToWhatsapp() {
     if (!canSend) return;
 
+    const requestNumber = generateWhatsappRequestNumber();
     const message = buildWhatsappMessage({
       items,
       customerName: customerName.trim() || undefined,
@@ -75,10 +81,34 @@ export function CartSheet({ whatsappNumber, shipping }: CartSheetProps) {
       customerPhone: customerPhone.trim() || undefined,
       customerNote,
       siteUrl: window.location.origin,
+      requestNumber,
     });
     const url = buildWhatsappUrl(number, message);
 
+    // WhatsApp hemen açılır (tarayıcı açılır pencereyi engellemesin diye
+    // önce); talep aynı anda arka planda panele kaydedilir. keepalive:
+    // sayfa değişse de istek tamamlanır. Kayıt başarısız olsa bile mesaj gider.
     window.open(url, "_blank", "noopener,noreferrer");
+    fetch("/api/siparis/whatsapp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
+        requestNumber,
+        turnstileToken,
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        customerAddress: customerAddress.trim(),
+        customerNote: customerNote.trim(),
+        items: items.map((item) => ({
+          productId: item.productId,
+          unitType: item.unitType,
+          quantity: item.quantity,
+        })),
+      }),
+    }).catch(() => undefined);
+    setTurnstileToken(null);
+    setTurnstileKey((key) => key + 1);
 
     // Gönderim sonrası sepeti temizle ve popover'ı kapat.
     clearCart();
@@ -264,7 +294,7 @@ export function CartSheet({ whatsappNumber, shipping }: CartSheetProps) {
                 />
               </div>
 
-              <TurnstileWidget onVerified={setIsVerified} />
+              <TurnstileWidget key={turnstileKey} onToken={setTurnstileToken} />
 
               {/* WhatsApp'a Gönder — KDV HARİÇ toplamı gösterir, WhatsApp
                   yeşilinde. Sipariş/teklif talebi bu buton ile iletilir. */}

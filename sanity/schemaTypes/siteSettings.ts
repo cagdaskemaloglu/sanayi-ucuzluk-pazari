@@ -170,6 +170,18 @@ export const siteSettingsType = defineType({
       validation: (Rule) => Rule.min(0),
     }),
     defineField({
+      name: "freeShippingBannerText",
+      title: "Ücretsiz Kargo Şeridi Yazısı",
+      description:
+        "Sitenin en üstündeki turuncu şeritte görünen yazı. {limit} yazdığınız " +
+        "yere 'Ücretsiz Kargo Alt Limiti' otomatik gelir (örn. 1.500 ₺). Örnek: " +
+        "'{limit} ve üzeri siparişlerde kargo ücretsiz (sadece hırdavat " +
+        "ürünlerinde geçerli)'. Boş bırakılırsa varsayılan yazı kullanılır. " +
+        "Şerit, kargo ücreti girilmemişse görünmez.",
+      type: "string",
+      validation: (Rule) => Rule.max(160),
+    }),
+    defineField({
       name: "deliveryMinDays",
       title: "Teslimat Süresi — En Az (iş günü)",
       description: "Kargoya verildikten sonra en erken kaç iş gününde teslim edilir.",

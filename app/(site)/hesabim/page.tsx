@@ -81,7 +81,7 @@ export default async function HesabimPage() {
           </ul>
         )}
         <p className="mt-2 text-xs text-gray-400">
-          Kartla ödenen siparişler burada listelenir. WhatsApp üzerinden verilen siparişler için bizimle WhatsApp&apos;tan iletişime geçebilirsiniz.
+          Kartla ödenen siparişleriniz ve giriş yapmışken WhatsApp&apos;a gönderdiğiniz talepler burada listelenir.
         </p>
       </section>
 

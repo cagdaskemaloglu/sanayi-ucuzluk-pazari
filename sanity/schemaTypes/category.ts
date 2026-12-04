@@ -43,9 +43,13 @@ export const categoryType = defineType({
     defineField({
       name: "order",
       title: "Sıralama",
-      description: "Menüde soldan sağa görünüş sırası (küçük sayı önce gelir)",
+      description:
+        "Menüde soldan sağa görünüş sırası: 1, 2, 3… (küçük sayı önce gelir). " +
+        "Her kategoriye farklı bir numara verin; numarası boş olanlar en sona " +
+        "gelir. Alt kategoriler kendi ana kategorisinin altında aynı kurala " +
+        "göre sıralanır.",
       type: "number",
-      initialValue: 0,
+      validation: (Rule) => Rule.min(0).integer(),
     }),
     defineField({
       name: "description",
@@ -59,11 +63,12 @@ export const categoryType = defineType({
     }),
   ],
   preview: {
-    select: { title: "title", parentTitle: "parent.title" },
-    prepare({ title, parentTitle }) {
+    select: { title: "title", parentTitle: "parent.title", order: "order" },
+    prepare({ title, parentTitle, order }) {
+      const position = typeof order === "number" ? `Sıra ${order}` : "Sıra yok";
       return {
         title: parentTitle ? `${parentTitle} › ${title}` : title,
-        subtitle: parentTitle ? "Alt kategori" : "Ana kategori",
+        subtitle: `${position} · ${parentTitle ? "Alt kategori" : "Ana kategori"}`,
       };
     },
   },

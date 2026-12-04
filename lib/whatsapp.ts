@@ -8,6 +8,8 @@ interface BuildMessageParams {
   customerPhone?: string;
   customerNote?: string;
   siteUrl: string;
+  /** Panelde (Studio) bu talebi bulmak için numara. */
+  requestNumber?: string;
 }
 
 // Not: Bu mesajdaki toplam KDV HARİÇ tutardır (Sanity'de fiyatlar KDV
@@ -20,10 +22,12 @@ export function buildWhatsappMessage({
   customerPhone,
   customerNote,
   siteUrl,
+  requestNumber,
 }: BuildMessageParams): string {
   const lines: string[] = [];
 
   lines.push("Merhaba, aşağıdaki ürünler için sipariş/teklif talebim var:");
+  if (requestNumber) lines.push(`Talep No: ${requestNumber}`);
   lines.push("");
 
   let total = 0;
