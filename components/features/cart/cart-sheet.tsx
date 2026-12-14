@@ -128,7 +128,9 @@ export function CartSheet({ whatsappNumber, shipping }: CartSheetProps) {
 
   return (
     <Sheet open={isOpen} onOpenChange={setOpen}>
-      <SheetContent side="right" className="flex w-full flex-col sm:max-w-md">
+      {/* h-dvh: telefonda adres çubuğu açılıp kapanınca da panel ekrana tam
+          sığar. pb-0: alt boşluk kaydırılan alanın içinde (güvenli alan dahil). */}
+      <SheetContent side="right" className="flex h-dvh w-full flex-col pb-0 sm:max-w-md">
         <SheetHeader>
           <SheetTitle>
             Sepetim{totalItems > 0 ? ` (${totalItems})` : ""}
@@ -141,8 +143,12 @@ export function CartSheet({ whatsappNumber, shipping }: CartSheetProps) {
             <p>Sepetiniz boş</p>
           </div>
         ) : (
-          <>
-            <div className="mt-4 flex-1 space-y-4 overflow-y-auto pr-1">
+          // Ürünler + form + butonlar TEK bir kaydırılabilir alanda. Eskiden
+          // yalnızca ürün listesi kayıyordu; telefonda alttaki form ekrandan
+          // uzun olunca liste sıfıra sıkışıyor, "Kartla Öde" butonuna da
+          // kaydırarak ulaşılamıyordu.
+          <div className="-mx-6 mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            <div className="space-y-4">
               {itemsWithVat.map((item) => {
                 const isDiscounted = item.effectiveUnitPrice < item.price;
 
@@ -382,7 +388,7 @@ export function CartSheet({ whatsappNumber, shipping }: CartSheetProps) {
                 </span>
               </Link>
             </div>
-          </>
+          </div>
         )}
       </SheetContent>
     </Sheet>
