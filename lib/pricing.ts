@@ -63,6 +63,15 @@ export function getAmountIncludingVat(
   return amountExcludingVat + getVatAmount(amountExcludingVat, vatRate);
 }
 
+/**
+ * Müşteriye gösterilen fiyat: KDV DAHİL, 2 haneye yuvarlanmış. Sanity'de
+ * fiyatlar KDV hariç girilir; sitede her yerde bu fonksiyonla KDV dahil
+ * gösterilir (sepet, kart, ürün sayfası, ödeme).
+ */
+export function priceWithVat(amountExcludingVat: number, vatRate?: number): number {
+  return Math.round((getAmountIncludingVat(amountExcludingVat, vatRate) + Number.EPSILON) * 100) / 100;
+}
+
 const round2 = (value: number) =>
   Math.round((value + Number.EPSILON) * 100) / 100;
 
@@ -100,6 +109,7 @@ export function applyDiscountToPiecePrice(piecePrice: number, discount: ActiveDi
 
 type DiscountableProduct = {
   _id: string;
+  vatRate?: number;
   pricingOptions?: PricingOption[] | null;
   category?: { _id?: string; parent?: { _id?: string } | null } | null;
 };
@@ -143,10 +153,12 @@ export function findBestDiscount(
   return best;
 }
 
-export function discountLabel(discount: ActiveDiscount): string {
+/** Rozet metni. Tutar indirimi Sanity'de KDV hariç girilir; sitede fiyatlar
+ *  KDV dahil gösterildiği için rozetteki tutar da KDV dahil gösterilir. */
+export function discountLabel(discount: ActiveDiscount, vatRate?: number): string {
   return discount.discountType === "percent"
     ? `%${discount.value.toLocaleString("tr-TR")} İndirim`
-    : `${discount.value.toLocaleString("tr-TR")} ₺ İndirim`;
+    : `${priceWithVat(discount.value, vatRate).toLocaleString("tr-TR")} ₺ İndirim`;
 }
 
 /**
@@ -175,7 +187,7 @@ export function normalizePricingOptions<T extends DiscountableProduct>(
   return {
     ...product,
     ...(discount
-      ? { appliedDiscount: { title: discount.title, label: discountLabel(discount) } }
+      ? { appliedDiscount: { title: discount.title, label: discountLabel(discount, product.vatRate) } }
       : {}),
     pricingOptions: sortedOptions.map((option) => {
       const pieces = piecesInUnit(option);

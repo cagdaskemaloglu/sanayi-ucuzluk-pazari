@@ -44,10 +44,7 @@ export default async function SiteLayout({
           <AboutSection siteSettings={siteSettings} />
           <SiteFooter siteSettings={siteSettings} />
           <WhatsappFloatingButton whatsappNumber={siteSettings?.whatsappNumber} />
-          <CartSheet
-            whatsappNumber={siteSettings?.whatsappNumber}
-            shipping={pickShippingSettings(siteSettings)}
-          />
+          <CartSheet shipping={pickShippingSettings(siteSettings)} />
           <Analytics />
         </CartProvider>
       </StoreSettingsProvider>

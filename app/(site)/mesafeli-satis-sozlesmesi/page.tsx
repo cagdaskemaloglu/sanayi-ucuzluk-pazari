@@ -23,8 +23,7 @@ export default async function MesafeliSatisSozlesmesiPage() {
         </p>
         <p>
           <span className="font-medium">Alıcı:</span> Site üzerinden ürün
-          seçip WhatsApp aracılığıyla sipariş veya teklif talebinde bulunan
-          kişi/kurum.
+          seçip online ödeme ile sipariş veren kişi/kurum.
         </p>
       </LegalSection>
 
@@ -32,49 +31,35 @@ export default async function MesafeliSatisSozlesmesiPage() {
         <p>
           İşbu sözleşmenin konusu, Alıcı&apos;nın Satıcı&apos;ya ait
           internet sitesi üzerinden elektronik ortamda seçtiği ürün(ler)e
-          ilişkin sipariş/teklif sürecinin ve tarafların hak ve
+          ilişkin sipariş sürecinin ve tarafların hak ve
           yükümlülüklerinin belirlenmesidir.
         </p>
       </LegalSection>
 
       <LegalSection title="3. Sipariş Süreci">
         <p>
-          Alıcı, Site üzerinden ürünleri sepete ekler ve siparişini iki
-          yoldan biriyle verebilir:
+          Alıcı, Site üzerinden ürünleri sepete ekler ve Kartla Öde butonu
+          ile, ödeme kuruluşu PayTR&apos;nin güvenli ödeme sayfası üzerinden
+          kredi/banka kartıyla ödeme yapar. Kart bilgileri Satıcı&apos;ya
+          iletilmez ve Site&apos;de saklanmaz. Ödemenin başarıyla
+          tamamlanmasıyla sipariş oluşur ve Alıcı&apos;ya e-posta ile
+          bildirilir.
         </p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            <span className="font-medium">WhatsApp ile:</span> WhatsApp&apos;a
-            Gönder butonu ile talebini Satıcı&apos;ya iletir. Bu durumda Site
-            üzerinde bir ödeme işlemi gerçekleşmez; nihai fiyat, stok
-            durumu, ödeme yöntemi ve teslimat detayları taraflar arasında
-            WhatsApp üzerinden yapılan görüşmeyle netleştirilir ve sipariş bu
-            görüşme sonucunda kesinleşir.
-          </li>
-          <li>
-            <span className="font-medium">Online ödeme ile:</span> Kartla Öde
-            butonu ile, ödeme kuruluşu PayTR&apos;nin güvenli ödeme sayfası
-            üzerinden kredi/banka kartıyla ödeme yapar. Kart bilgileri
-            Satıcı&apos;ya iletilmez ve Site&apos;de saklanmaz. Ödemenin
-            başarıyla tamamlanmasıyla sipariş oluşur.
-          </li>
-        </ul>
       </LegalSection>
 
       <LegalSection title="4. Fiyatlandırma">
         <p>
-          Site üzerinde ürünler için gösterilen fiyatlar bilgilendirme
-          amaçlıdır ve stok/kampanya durumuna göre değişiklik
-          gösterebilir. Siparişin kesinleştiği andaki güncel fiyat, Satıcı
-          tarafından WhatsApp görüşmesinde teyit edilir.
+          Site üzerinde ürünler için gösterilen fiyatlara KDV dahildir.
+          Kargo ücreti (varsa) ödeme sayfasında ayrıca gösterilir. Siparişte
+          geçerli olan fiyat, ödemenin yapıldığı andaki fiyattır.
         </p>
       </LegalSection>
 
       <LegalSection title="5. Teslimat">
         <p>
-          Teslimat süresi ve yöntemi, sipariş onaylandıktan sonra
-          taraflar arasında ayrıca belirlenir ve Alıcı&apos;ya WhatsApp
-          üzerinden bildirilir.
+          Sipariş, Site&apos;deki &quot;İade ve Kargo Koşulları&quot;
+          sayfasında belirtilen süre ve koşullarda kargoya verilir; kargo
+          bilgileri Alıcı&apos;ya e-posta ile bildirilir.
         </p>
       </LegalSection>
 
@@ -112,9 +97,8 @@ export default async function MesafeliSatisSozlesmesiPage() {
 
       <LegalSection title="9. Yürürlük">
         <p>
-          Alıcı&apos;nın WhatsApp&apos;a Gönder butonuna tıklayarak
-          talebini iletmesi, işbu sözleşmenin şartlarını okuduğu ve kabul
-          ettiği anlamına gelir.
+          Alıcı&apos;nın ödeme adımını tamamlaması, işbu sözleşmenin
+          şartlarını okuduğu ve kabul ettiği anlamına gelir.
         </p>
       </LegalSection>
     </LegalPageLayout>

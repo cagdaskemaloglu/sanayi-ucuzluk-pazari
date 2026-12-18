@@ -29,10 +29,9 @@ export default async function KvkkPage() {
 
       <LegalSection title="2. İşlenen Kişisel Veriler">
         <p>
-          Sitemiz üzerinden sepete ürün ekleyip WhatsApp üzerinden sipariş
-          veya teklif talebinde bulunmanız halinde; ad-soyad bilginiz
-          (paylaşmanız halinde), talep ettiğiniz ürün bilgileri ve
-          iletmek istediğiniz mesaj/not içeriği tarafımızca işlenmektedir.
+          WhatsApp üzerinden bizimle iletişime geçmeniz halinde; ad-soyad
+          bilginiz (paylaşmanız halinde), telefon numaranız ve
+          ilettiğiniz mesaj içeriği tarafımızca işlenmektedir.
         </p>
         <p>
           Online ödeme yapmanız halinde ad-soyad, e-posta, telefon, il/ilçe,
@@ -88,8 +87,8 @@ export default async function KvkkPage() {
 
       <LegalSection title="5. Kişisel Veri Toplamanın Yöntemi ve Hukuki Sebebi">
         <p>
-          Kişisel verileriniz, sitemizi kullanarak sepete ürün eklemeniz ve
-          WhatsApp üzerinden gönder butonuna tıklamanız suretiyle, KVKK
+          Kişisel verileriniz, sitemiz üzerinden sipariş vermeniz, üye
+          olmanız veya WhatsApp üzerinden bize yazmanız suretiyle, KVKK
           m.5/2 kapsamındaki &quot;bir sözleşmenin kurulması veya ifasıyla
           doğrudan doğruya ilgili olması&quot; ve talebiniz doğrultusunda
           verdiğiniz açık rıza hukuki sebeplerine dayanılarak elektronik

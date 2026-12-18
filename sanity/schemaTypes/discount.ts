@@ -78,7 +78,7 @@ export const discountType = defineType({
       options: {
         list: [
           { title: "Yüzde (%)", value: "percent" },
-          { title: "Tutar (₺, adet başı, KDV hariç)", value: "amount" },
+          { title: "Tutar (₺, adet başı, KDV hariç — sitede KDV dahil gösterilir)", value: "amount" },
         ],
         layout: "radio",
       },

@@ -12,8 +12,8 @@ export default function OdemeBasarisizPage() {
       </h1>
       <p className="mt-2 text-gray-600">
         Ödeme işlemi sırasında bir sorun oluştu ya da işlem iptal edildi.
-        Sepetiniz hâlâ duruyor, tekrar deneyebilir veya WhatsApp üzerinden
-        sipariş verebilirsiniz.
+        Sepetiniz hâlâ duruyor, tekrar deneyebilirsiniz. Sorun devam ederse
+        WhatsApp üzerinden bize ulaşabilirsiniz.
       </p>
       <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
         <Link

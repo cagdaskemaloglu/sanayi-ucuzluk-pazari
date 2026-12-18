@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
-import { CategoryNav } from "@/components/features/catalog/category-nav";
+import { CatalogShell } from "@/components/features/catalog/catalog-shell";
 import { ProductGrid } from "@/components/features/catalog/product-grid";
 import { SearchBar } from "@/components/features/catalog/search-bar";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -31,7 +31,7 @@ export async function generateMetadata({
 
   const description = truncateDescription(
     category.description ||
-      `${category.title} ürünleri toptan ve perakende uygun fiyatlarla. Adet, kutu ve koli seçenekleri, hızlı WhatsApp sipariş ve online ödeme.`
+      `${category.title} ürünleri toptan ve perakende uygun fiyatlarla. Adet, kutu ve koli seçenekleri, güvenli online ödeme.`
   );
 
   return {
@@ -78,9 +78,7 @@ export default async function CategoryPage({
           { name: category.title, path: `/kategori/${category.slug}` },
         ])}
       />
-      <CategoryNav categories={categories} activeCategory={category.slug} />
-
-      <div className="mx-auto max-w-7xl px-4 py-6">
+      <CatalogShell categories={categories} activeCategory={category.slug}>
         <nav className="mb-2 text-sm text-gray-500">
           <Link href="/" className="hover:text-brand-navy">
             Ürünlerimiz
@@ -127,7 +125,7 @@ export default async function CategoryPage({
         </div>
 
         <ProductGrid products={products} />
-      </div>
+      </CatalogShell>
     </div>
   );
 }

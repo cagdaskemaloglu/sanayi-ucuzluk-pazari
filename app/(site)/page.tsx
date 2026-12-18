@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
-import { CategoryNav } from "@/components/features/catalog/category-nav";
+import { CatalogShell } from "@/components/features/catalog/catalog-shell";
 import { ProductGrid } from "@/components/features/catalog/product-grid";
 import { SearchBar } from "@/components/features/catalog/search-bar";
 import { FeaturedProducts } from "@/components/features/catalog/featured-products";
@@ -93,12 +93,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <h1 className="sr-only">
         {siteName} — {siteDescription}
       </h1>
-      {isDefaultView && <FeaturedProducts products={featuredProducts} />}
+      <CatalogShell categories={categories}>
+        {isDefaultView && <FeaturedProducts products={featuredProducts} />}
 
-      {/* activeCategory verilmiyor → "Tümü" pill'i aktif görünür */}
-      <CategoryNav categories={categories} />
-
-      <div className="mx-auto max-w-7xl px-4 py-6">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex-1">
             <Suspense fallback={<div className="h-10 rounded-md bg-gray-100" />}>
@@ -117,7 +114,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
 
         <ProductGrid products={products} />
-      </div>
+      </CatalogShell>
     </div>
   );
 }

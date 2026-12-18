@@ -4,8 +4,8 @@
 // Akış:  pending (ödeme bekleniyor) → paid (yeni sipariş) → preparing
 //        → shipped → delivered.  Her an cancelled'a geçebilir.
 //        failed: PayTR ödemesi başarısız oldu (sistem yazar).
-//        whatsapp: sepetten "WhatsApp'a Gönder" ile iletilen talep (sistem
-//        yazar). Mağaza sahibi görüşmeye göre Hazırlanıyor / İptal'e geçirir.
+//        whatsapp: eskiden sepetteki "WhatsApp'a Gönder" ile iletilen talepler
+//        (özellik kaldırıldı; eski kayıtlar Studio'da görünmeye devam eder).
 //
 // pending / paid / failed durumlarını ödeme sistemi (PayTR bildirimi)
 // otomatik yazar; mağaza sahibi Studio'dan preparing → shipped →
@@ -50,15 +50,3 @@ export const CARRIERS = [
   "Ambar / Nakliye",
   "Diğer",
 ] as const;
-
-/** WhatsApp talep numarası: "WA" + zaman damgası + rastgele ek (sepette üretilir, mesaja yazılır). */
-export const WHATSAPP_REQUEST_NUMBER_PATTERN = /^WA\d{13}[A-Z0-9]{4}$/;
-
-export function generateWhatsappRequestNumber(): string {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let suffix = "";
-  const random = new Uint8Array(4);
-  globalThis.crypto.getRandomValues(random);
-  for (const byte of random) suffix += alphabet[byte % alphabet.length];
-  return `WA${Date.now()}${suffix}`;
-}

@@ -29,9 +29,9 @@ export default async function GizlilikPolitikasiPage() {
           gerektirmez. Sepete ürün eklediğinizde, ürün ve miktar bilgileri
           tarayıcınızın yerel deposunda (localStorage) sadece cihazınızda
           saklanır; bu bilgiler sunucularımıza otomatik olarak
-          gönderilmez. WhatsApp&apos;a gönder butonuna tıkladığınızda,
-          o anda girdiğiniz ad-soyad (isteğe bağlı) ve mesaj bilgisi
-          WhatsApp üzerinden tarafımıza iletilir.
+          gönderilmez. Sipariş verdiğinizde veya üye olduğunuzda ödeme ve
+          üyelik formlarına girdiğiniz bilgiler işlenir (ayrıntılar KVKK
+          Aydınlatma Metni&apos;nde).
         </p>
       </LegalSection>
 
@@ -76,7 +76,7 @@ export default async function GizlilikPolitikasiPage() {
             <span className="font-medium">Google</span> — &quot;Google ile devam et&quot; seçeneğiyle giriş
           </li>
           <li>
-            <span className="font-medium">WhatsApp (Meta)</span> — sipariş/teklif iletişimi
+            <span className="font-medium">WhatsApp (Meta)</span> — müşteri iletişimi
           </li>
           <li>
             <span className="font-medium">PayTR</span> — online kart ödemesi

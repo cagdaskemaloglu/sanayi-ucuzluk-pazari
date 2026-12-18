@@ -9,6 +9,7 @@ import { useCart } from "@/lib/cart/cart-context";
 import {
   UNIT_LABELS,
   formatPrice,
+  priceWithVat,
   getEffectiveUnitPrice,
   piecesInUnit,
 } from "@/lib/pricing";
@@ -49,6 +50,8 @@ export function CardPurchasePanel({
 
   if (!pricingOptions?.length) return null;
 
+  // Müşteriye her yerde KDV DAHİL fiyat gösterilir.
+  const withVat = (price: number) => priceWithVat(price, vatRate);
   const effectiveUnitPrice = selected
     ? getEffectiveUnitPrice(selected.price, quantity, selected.bulkTiers)
     : 0;
@@ -106,10 +109,13 @@ export function CardPurchasePanel({
                 </span>
               </span>
               <span className="flex shrink-0 flex-col items-end leading-tight">
-                <PriceTag price={option.price} originalPrice={option.originalPrice} />
+                <PriceTag
+                  price={withVat(option.price)}
+                  originalPrice={option.originalPrice !== undefined ? withVat(option.originalPrice) : undefined}
+                />
                 {pieces > 1 && option.piecePrice !== undefined && (
                   <span className="text-[10px] text-gray-500">
-                    adet {formatPrice(option.piecePrice)}
+                    adet {formatPrice(withVat(option.piecePrice))}
                   </span>
                 )}
               </span>
@@ -127,7 +133,7 @@ export function CardPurchasePanel({
             .map((tier, i) => (
               <span key={i}>
                 {i > 0 && " · "}
-                {tier.minQuantity}+: {formatPrice(tier.price)}
+                {tier.minQuantity}+: {formatPrice(withVat(tier.price))}
               </span>
             ))}
         </p>
@@ -152,7 +158,7 @@ export function CardPurchasePanel({
             type="button"
             onClick={handleAdd}
             className={buttonClassName}
-            aria-label={`${productName} sepete ekle — ${formatPrice(effectiveUnitPrice * quantity)}`}
+            aria-label={`${productName} sepete ekle — ${formatPrice(withVat(effectiveUnitPrice * quantity))}`}
           >
             <ShoppingCart className="h-3.5 w-3.5 shrink-0" />
             Ekle

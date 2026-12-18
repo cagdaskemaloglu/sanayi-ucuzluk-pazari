@@ -7,8 +7,8 @@ export function FeaturedProducts({ products }: { products: ProductListItem[] }) 
   }
 
   return (
-    <section className="border-b border-gray-200 bg-amber-50/40">
-      <div className="mx-auto max-w-7xl px-4 py-6">
+    <section className="mb-6 rounded-lg border border-amber-100 bg-amber-50/40">
+      <div className="p-4">
         <h2 className="text-lg font-bold text-brand-navy">
           Öne Çıkan Ürünler
         </h2>
