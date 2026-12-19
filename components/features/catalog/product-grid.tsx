@@ -11,8 +11,9 @@ export function ProductGrid({ products }: { products: ProductListItem[] }) {
   }
 
   return (
-    // Solda kategori menüsü olduğu için geniş ekranda 3 sütun.
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    // Telefonda 2 sütun (kompakt kart); daha geniş ekranlarda kart en az
+    // 220px olacak şekilde sığdığı kadar sütun (geniş monitörde 5–6).
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-4">
       {products.map((product) => (
         <ProductCard key={product._id} product={product} />
       ))}

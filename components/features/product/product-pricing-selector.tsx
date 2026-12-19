@@ -1,7 +1,7 @@
 "use client";
 
 import { QuantityInput } from "@/components/ui/quantity-input";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -11,7 +11,6 @@ import {
   formatPrice,
   getEffectiveUnitPrice,
   piecesInUnit,
-  priceWithVat,
 } from "@/lib/pricing";
 import { PriceTag } from "@/components/features/product/price-tag";
 import type { PricingOption } from "@/lib/sanity/types";
@@ -39,12 +38,13 @@ export function ProductPricingSelector({
   categoryIds,
 }: ProductPricingSelectorProps) {
   const { addItem } = useCart();
+  // Aynı ürün sayfada iki kez görünebilir (Öne Çıkanlar + liste); her
+  // kartın birim seçimi ayrı bir radyo grubu olmalı.
+  const radioGroupName = useId();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const selected = pricingOptions[selectedIndex];
 
-  // Müşteriye her yerde KDV DAHİL fiyat gösterilir.
-  const withVat = (price: number) => priceWithVat(price, vatRate);
   const effectiveUnitPrice = selected
     ? getEffectiveUnitPrice(selected.price, quantity, selected.bulkTiers)
     : 0;
@@ -91,7 +91,7 @@ export function ProductPricingSelector({
               <span className="flex items-center gap-2">
                 <input
                   type="radio"
-                  name="pricing-option"
+                  name={radioGroupName}
                   checked={selectedIndex === index}
                   onChange={() => setSelectedIndex(index)}
                   className="h-4 w-4 accent-brand-navy"
@@ -107,12 +107,12 @@ export function ProductPricingSelector({
               </span>
               <span className="flex flex-col items-end">
                 <PriceTag
-                  price={withVat(option.price)}
-                  originalPrice={option.originalPrice !== undefined ? withVat(option.originalPrice) : undefined}
+                  price={option.price}
+                  originalPrice={option.originalPrice}
                 />
                 {piecesInUnit(option) > 1 && option.piecePrice !== undefined && (
                   <span className="text-xs text-gray-500">
-                    adet başı {formatPrice(withVat(option.piecePrice))}
+                    adet başı {formatPrice(option.piecePrice)}
                   </span>
                 )}
               </span>
@@ -129,7 +129,7 @@ export function ProductPricingSelector({
                       {i > 0 && " · "}
                       {tier.minQuantity}+{" "}
                       {(UNIT_LABELS[option.unitType] ?? option.unitType).toLocaleLowerCase("tr-TR")}
-                      : {formatPrice(withVat(tier.price))}
+                      : {formatPrice(tier.price)}
                     </span>
                   ))}
               </p>
@@ -157,13 +157,13 @@ export function ProductPricingSelector({
           <ShoppingCart className="h-4 w-4" />
           {isOutOfStock
             ? "Stokta Yok"
-            : `Sepete Ekle — ${formatPrice(withVat(effectiveUnitPrice * quantity))}`}
+            : `Sepete Ekle — ${formatPrice(effectiveUnitPrice * quantity)}`}
         </Button>
       </div>
 
       {isBulkDiscountApplied && (
         <p className="mt-2 text-xs font-medium text-green-600">
-          Toplu alım indirimi uygulandı — birim fiyat {formatPrice(withVat(effectiveUnitPrice))}
+          Toplu alım indirimi uygulandı — birim fiyat {formatPrice(effectiveUnitPrice)}
         </p>
       )}
     </div>

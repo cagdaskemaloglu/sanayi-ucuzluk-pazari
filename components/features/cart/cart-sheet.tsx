@@ -11,7 +11,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useCart } from "@/lib/cart/cart-context";
-import { UNIT_LABELS, formatPrice, priceWithVat } from "@/lib/pricing";
+import { OrderSummary } from "@/components/features/checkout/order-summary";
+import { UNIT_LABELS, formatPrice } from "@/lib/pricing";
 import {
   calculateShippingFee,
   freeShippingCategoryLabel,
@@ -38,6 +39,7 @@ export function CartSheet({ shipping }: CartSheetProps) {
     removeItem,
     updateQuantity,
     totalItems,
+    totalPriceExcludingVat,
     totalVatAmount,
     totalPriceIncludingVat,
   } = useCart();
@@ -51,7 +53,6 @@ export function CartSheet({ shipping }: CartSheetProps) {
     shipping
   );
   const shippingFee = calculateShippingFee(eligibleTotal, shipping);
-  const productsTotal = round2(totalPriceIncludingVat);
   const grandTotal = round2(totalPriceIncludingVat + shippingFee);
   const remainingForFreeShipping =
     shippingFee > 0 ? getRemainingForFreeShipping(eligibleTotal, shipping) : 0;
@@ -79,7 +80,7 @@ export function CartSheet({ shipping }: CartSheetProps) {
             <div className="space-y-4">
               {itemsWithVat.map((item) => {
                 const isDiscounted = item.effectiveUnitPrice < item.price;
-                const unitPrice = priceWithVat(item.effectiveUnitPrice, item.vatRate);
+                const unitPrice = item.effectiveUnitPrice;
 
                 return (
                   <div
@@ -157,24 +158,12 @@ export function CartSheet({ shipping }: CartSheetProps) {
             </div>
 
             <div className="mt-4 space-y-4 border-t border-gray-200 pt-4">
-              <dl className="space-y-1.5 text-sm">
-                <div className="flex items-center justify-between text-gray-600">
-                  <dt>Ürünler</dt>
-                  <dd>{formatPrice(productsTotal)}</dd>
-                </div>
-                <div className="flex items-center justify-between text-gray-600">
-                  <dt>Kargo</dt>
-                  <dd>{shippingFee > 0 ? formatPrice(shippingFee) : "Ücretsiz"}</dd>
-                </div>
-                <div className="flex items-center justify-between border-t border-gray-200 pt-1.5 text-base font-semibold text-brand-navy">
-                  <dt>Toplam</dt>
-                  <dd>{formatPrice(grandTotal)}</dd>
-                </div>
-                <div className="flex items-center justify-between text-xs text-gray-400">
-                  <dt>Fiyatlara dahil KDV</dt>
-                  <dd>{formatPrice(round2(totalVatAmount))}</dd>
-                </div>
-              </dl>
+              <OrderSummary
+                totalExcludingVat={totalPriceExcludingVat}
+                totalVat={totalVatAmount}
+                shippingFee={shippingFee}
+                grandTotal={grandTotal}
+              />
 
               {remainingForFreeShipping > 0 && (
                 <p className="rounded-md bg-green-50 px-3 py-2 text-xs font-medium text-green-700">

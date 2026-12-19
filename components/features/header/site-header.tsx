@@ -23,7 +23,7 @@ export function SiteHeader({ siteSettings }: SiteHeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-gray-200 bg-white shadow-sm">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
+      <div className="mx-auto flex h-16 max-w-[1800px] items-center justify-between gap-3 px-3 sm:px-4 lg:px-6">
         {/* min-w-0 + truncate: dar ekranlarda uzun site adı/açıklama
             sepet ikonunun üzerine binmeden kesilir (...) */}
         <Link href="/" className="flex min-w-0 items-center gap-2.5">

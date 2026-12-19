@@ -46,34 +46,28 @@ export function getEffectiveUnitPrice(
   return applicableTier ? applicableTier.price : basePrice;
 }
 
-// Sanity'de fiyatlar hep KDV HARİÇ girilir. Bir ürüne KDV oranı
-// girilmediyse (eski ürünler/varsayılan) Türkiye standart oranı %20
-// kabul edilir.
+// FİYAT KURALI: Sanity'de tüm fiyatlar (birim fiyatları, toplu alım
+// kademeleri, tutar indirimleri) KDV DAHİL girilir ve sitede, sepette,
+// ödemede aynen kullanılır — müşterinin gördüğü ve ödediği tutar girilen
+// fiyattır. KDV oranı ürünün KATEGORİSİNDEN gelir (alt kategoride yoksa ana
+// kategoriden, o da yoksa %20); KDV, KDV dahil tutardan geriye doğru
+// ayrıştırılır (ör. 4.000 ₺, %20 → 3.333,33 + 666,67).
 export const DEFAULT_VAT_RATE = 20;
 
-export function getVatAmount(amountExcludingVat: number, vatRate?: number): number {
-  const rate = vatRate ?? DEFAULT_VAT_RATE;
-  return amountExcludingVat * (rate / 100);
+/** KDV dahil tutarı KDV hariç tutar + KDV olarak ayrıştırır (2 haneye yuvarlı). */
+export function splitVat(
+  amountIncludingVat: number,
+  vatRate?: number | null
+): { net: number; vat: number; gross: number } {
+  const rate = typeof vatRate === "number" && vatRate >= 0 ? vatRate : DEFAULT_VAT_RATE;
+  const gross = round2(amountIncludingVat);
+  const net = round2(gross / (1 + rate / 100));
+  return { gross, net, vat: round2(gross - net) };
 }
 
-export function getAmountIncludingVat(
-  amountExcludingVat: number,
-  vatRate?: number
-): number {
-  return amountExcludingVat + getVatAmount(amountExcludingVat, vatRate);
+function round2(value: number) {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
 }
-
-/**
- * Müşteriye gösterilen fiyat: KDV DAHİL, 2 haneye yuvarlanmış. Sanity'de
- * fiyatlar KDV hariç girilir; sitede her yerde bu fonksiyonla KDV dahil
- * gösterilir (sepet, kart, ürün sayfası, ödeme).
- */
-export function priceWithVat(amountExcludingVat: number, vatRate?: number): number {
-  return Math.round((getAmountIncludingVat(amountExcludingVat, vatRate) + Number.EPSILON) * 100) / 100;
-}
-
-const round2 = (value: number) =>
-  Math.round((value + Number.EPSILON) * 100) / 100;
 
 /** Bir satış biriminde kaç adet olduğu (adet birimi ve boş alan için 1). */
 export function piecesInUnit(option: Pick<PricingOption, "unitType" | "piecesPerUnit">): number {
@@ -98,7 +92,7 @@ export interface AppliedDiscount {
   label: string;
 }
 
-/** Adet başı KDV hariç fiyata indirimi uygular (0'ın altına inmez). */
+/** Adet başı (KDV dahil) fiyata indirimi uygular (0'ın altına inmez). */
 export function applyDiscountToPiecePrice(piecePrice: number, discount: ActiveDiscount): number {
   const discounted =
     discount.discountType === "percent"
@@ -153,19 +147,18 @@ export function findBestDiscount(
   return best;
 }
 
-/** Rozet metni. Tutar indirimi Sanity'de KDV hariç girilir; sitede fiyatlar
- *  KDV dahil gösterildiği için rozetteki tutar da KDV dahil gösterilir. */
-export function discountLabel(discount: ActiveDiscount, vatRate?: number): string {
+/** Rozet metni: "%10 İndirim" / "100 ₺ İndirim" (tutar KDV dahil girilir). */
+export function discountLabel(discount: ActiveDiscount): string {
   return discount.discountType === "percent"
     ? `%${discount.value.toLocaleString("tr-TR")} İndirim`
-    : `${priceWithVat(discount.value, vatRate).toLocaleString("tr-TR")} ₺ İndirim`;
+    : `${discount.value.toLocaleString("tr-TR")} ₺ İndirim`;
 }
 
 /**
  * Sanity'den okunan ürün fiyatlarını sitenin kullandığı biçime çevirir:
  *
  * 1) Kutu/koli/palet fiyatları (ve toplu alım kademe fiyatları) Sanity'de
- *    ADET BAŞI girilir — örn. "Koli (24 adet) — 41 ₺" = 1 koli 984 ₺.
+ *    ADET BAŞI ve KDV DAHİL girilir — örn. "Koli (24 adet) — 41 ₺" = 1 koli 984 ₺.
  *    Sitenin geri kalanı (sepet, ödeme, WhatsApp, katalog, Google) birim
  *    fiyatıyla çalıştığı için burada birim (koli) fiyatına çevrilir.
  * 2) Birimler Adet → Kutu → Koli → Palet sırasına dizilir (ilk birim
@@ -187,7 +180,7 @@ export function normalizePricingOptions<T extends DiscountableProduct>(
   return {
     ...product,
     ...(discount
-      ? { appliedDiscount: { title: discount.title, label: discountLabel(discount, product.vatRate) } }
+      ? { appliedDiscount: { title: discount.title, label: discountLabel(discount) } }
       : {}),
     pricingOptions: sortedOptions.map((option) => {
       const pieces = piecesInUnit(option);

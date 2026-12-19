@@ -1,7 +1,7 @@
 import {
   UNIT_LABELS,
   getEffectiveUnitPrice,
-  getVatAmount,
+  splitVat,
 } from "@/lib/pricing";
 import type { ProductCheckoutData } from "@/lib/sanity/types";
 
@@ -78,9 +78,13 @@ export function computeCheckoutLines(
       item.quantity,
       option.bulkTiers
     );
-    const lineTotalExcludingVat = round2(unitPrice * item.quantity);
-    const vatAmount = round2(getVatAmount(lineTotalExcludingVat, product.vatRate));
-    const lineTotalIncludingVat = round2(lineTotalExcludingVat + vatAmount);
+    // Fiyatlar KDV DAHİL: müşterinin ödediği tutar girilen fiyattır; KDV
+    // satır toplamından ayrıştırılır.
+    const {
+      gross: lineTotalIncludingVat,
+      net: lineTotalExcludingVat,
+      vat: vatAmount,
+    } = splitVat(unitPrice * item.quantity, product.vatRate);
 
     lines.push({
       productId: product._id,

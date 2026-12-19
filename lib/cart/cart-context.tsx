@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { CART_STORAGE_KEY } from "@/lib/constants";
-import { getEffectiveUnitPrice, getVatAmount } from "@/lib/pricing";
+import { getEffectiveUnitPrice, splitVat } from "@/lib/pricing";
 import type { CartItem } from "./types";
 
 interface CartState {
@@ -164,7 +164,7 @@ interface CartContextValue {
   clearCart: () => void;
   setOpen: (open: boolean) => void;
   totalItems: number;
-  /** KDV HARİÇ ara toplam (WhatsApp'a gönder butonunda kullanılır) */
+  /** KDV HARİÇ ara toplam (KDV dahil fiyatlardan ayrıştırılmış) */
   totalPriceExcludingVat: number;
   /** Sadece KDV tutarı */
   totalVatAmount: number;
@@ -244,14 +244,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           item.quantity,
           item.bulkTiers
         );
-        const lineTotalExcludingVat = effectiveUnitPrice * item.quantity;
-        const vatAmount = getVatAmount(lineTotalExcludingVat, item.vatRate);
+        // Fiyatlar KDV DAHİL; KDV satır toplamından ayrıştırılır (sunucudaki
+        // lib/checkout/compute-lines.ts ile aynı hesap).
+        const { gross, net: lineTotalExcludingVat, vat: vatAmount } = splitVat(
+          effectiveUnitPrice * item.quantity,
+          item.vatRate
+        );
         return {
           ...item,
           effectiveUnitPrice,
           lineTotalExcludingVat,
           vatAmount,
-          lineTotalIncludingVat: lineTotalExcludingVat + vatAmount,
+          lineTotalIncludingVat: gross,
         };
       }),
     [state.items]
@@ -267,7 +271,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [itemsWithVat]
   );
 
-  const totalPriceIncludingVat = totalPriceExcludingVat + totalVatAmount;
+  const totalPriceIncludingVat = useMemo(
+    () => itemsWithVat.reduce((sum, item) => sum + item.lineTotalIncludingVat, 0),
+    [itemsWithVat]
+  );
 
   const value: CartContextValue = {
     items: state.items,

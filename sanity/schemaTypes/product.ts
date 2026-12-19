@@ -106,21 +106,21 @@ export const productType = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      // ESKİ ALAN — artık kullanılmıyor: KDV oranı ürünün kategorisinden
+      // gelir (Kategori → KDV Oranı). Eski kayıtlarda "bilinmeyen alan"
+      // uyarısı çıkmasın diye gizli tutuluyor.
       name: "vatRate",
-      title: "KDV Oranı (%)",
-      description:
-        "Aşağıda gireceğiniz tüm fiyatlar KDV HARİÇ olmalıdır. Bu ürüne " +
-        "uygulanacak KDV yüzdesini girin (örn. 20 veya 10 veya 1).",
+      title: "KDV Oranı (eski, kullanılmıyor)",
       type: "number",
-      initialValue: 20,
-      validation: (Rule) => Rule.required().min(0).max(100),
+      hidden: true,
+      readOnly: true,
     }),
     defineField({
       name: "pricingOptions",
-      title: "Satış Birimleri ve Fiyatları (KDV Hariç, Adet Başı)",
+      title: "Satış Birimleri ve Fiyatları (KDV DAHİL, Adet Başı)",
       description:
         "Bu ürün hangi birimlerle satılıyorsa ekleyin. Fiyatları KDV " +
-        "HARİÇ ve her zaman ADET BAŞI girin. Örn. kolide 24 adet var ve " +
+        "DAHİL (müşterinin ödeyeceği fiyat) ve her zaman ADET BAŞI girin. KDV oranı ürünün kategorisinden alınır. Örn. kolide 24 adet var ve " +
         "koli alana adet başı 41 ₺ ise: Birim = Koli, Adet Sayısı = 24, " +
         "Fiyat = 41 → sitede koli fiyatı otomatik 984 ₺ olur.",
       type: "array",
@@ -156,7 +156,7 @@ export const productType = defineType({
             }),
             defineField({
               name: "price",
-              title: "Adet Başı Fiyat (₺, KDV hariç)",
+              title: "Adet Başı Fiyat (₺, KDV DAHİL)",
               description:
                 "Kutu/koli/palet seçiliyse bile TEK ADEDİN fiyatını girin; " +
                 "birim fiyatı, adet sayısıyla çarpılarak hesaplanır.",
@@ -188,7 +188,7 @@ export const productType = defineType({
                     }),
                     defineField({
                       name: "price",
-                      title: "Bu Kademedeki Adet Başı Fiyat (₺)",
+                      title: "Bu Kademedeki Adet Başı Fiyat (₺, KDV dahil)",
                       type: "number",
                       validation: (Rule) => Rule.required().min(0),
                     }),

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCart } from "@/lib/cart/cart-context";
 import { formatPrice } from "@/lib/pricing";
 import { PaytrCheckoutFrame } from "@/components/features/checkout/paytr-checkout-frame";
+import { OrderSummary } from "@/components/features/checkout/order-summary";
 import {
   calculateShippingFee,
   freeShippingCategoryLabel,
@@ -113,6 +114,8 @@ export function OdemeClient({ shipping, member }: OdemeClientProps) {
     customerPhone,
     hydrated,
     itemsWithVat,
+    totalPriceExcludingVat,
+    totalVatAmount,
     totalPriceIncludingVat,
   } = useCart();
   // Gösterim içindir; tahsil edilen tutar sunucuda aynı fonksiyonla
@@ -244,18 +247,12 @@ export function OdemeClient({ shipping, member }: OdemeClientProps) {
         </p>
       )}
       <div className="mt-3 space-y-1 rounded-md border border-gray-200 bg-white p-3 text-sm">
-        <div className="flex justify-between text-gray-600">
-          <span>Ürünler (KDV dahil)</span>
-          <span>{formatPrice(totalPriceIncludingVat)}</span>
-        </div>
-        <div className="flex justify-between text-gray-600">
-          <span>Kargo</span>
-          <span>{shippingFee > 0 ? formatPrice(shippingFee) : "Ücretsiz"}</span>
-        </div>
-        <div className="flex justify-between border-t border-gray-200 pt-1 font-semibold text-brand-navy">
-          <span>Toplam</span>
-          <span>{formatPrice(grandTotal)}</span>
-        </div>
+        <OrderSummary
+          totalExcludingVat={totalPriceExcludingVat}
+          totalVat={totalVatAmount}
+          shippingFee={shippingFee}
+          grandTotal={grandTotal}
+        />
         {remainingForFreeShipping > 0 && (
           <p className="pt-1 text-xs text-green-700">
             {freeShippingCategoryLabel(shipping)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ShoppingCart } from "lucide-react";
 import { QuantityInput } from "@/components/ui/quantity-input";
 import { PriceTag } from "@/components/features/product/price-tag";
@@ -9,7 +9,6 @@ import { useCart } from "@/lib/cart/cart-context";
 import {
   UNIT_LABELS,
   formatPrice,
-  priceWithVat,
   getEffectiveUnitPrice,
   piecesInUnit,
 } from "@/lib/pricing";
@@ -25,6 +24,8 @@ interface CardPurchasePanelProps {
   vatRate?: number;
   /** Kategori ve üst kategori kimlikleri (kategori bazlı ücretsiz kargo). */
   categoryIds?: string[];
+  /** Sepete eklendikten sonra (ör. mobil seçim penceresini kapatmak için). */
+  onAdded?: () => void;
 }
 
 const buttonClassName =
@@ -42,16 +43,18 @@ export function CardPurchasePanel({
   isOutOfStock,
   vatRate,
   categoryIds,
+  onAdded,
 }: CardPurchasePanelProps) {
   const { addItem } = useCart();
+  // Aynı ürün sayfada iki kez görünebilir (Öne Çıkanlar + liste); her
+  // kartın birim seçimi ayrı bir radyo grubu olmalı.
+  const radioGroupName = useId();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const selected = pricingOptions[selectedIndex];
 
   if (!pricingOptions?.length) return null;
 
-  // Müşteriye her yerde KDV DAHİL fiyat gösterilir.
-  const withVat = (price: number) => priceWithVat(price, vatRate);
   const effectiveUnitPrice = selected
     ? getEffectiveUnitPrice(selected.price, quantity, selected.bulkTiers)
     : 0;
@@ -73,6 +76,7 @@ export function CardPurchasePanel({
       quantity,
     });
     setQuantity(1);
+    onAdded?.();
   }
 
   return (
@@ -95,7 +99,7 @@ export function CardPurchasePanel({
               <span className="flex min-w-0 items-center gap-1.5">
                 <input
                   type="radio"
-                  name={`unit-${productId}`}
+                  name={radioGroupName}
                   checked={isSelected}
                   disabled={isOutOfStock}
                   onChange={() => setSelectedIndex(index)}
@@ -110,12 +114,12 @@ export function CardPurchasePanel({
               </span>
               <span className="flex shrink-0 flex-col items-end leading-tight">
                 <PriceTag
-                  price={withVat(option.price)}
-                  originalPrice={option.originalPrice !== undefined ? withVat(option.originalPrice) : undefined}
+                  price={option.price}
+                  originalPrice={option.originalPrice}
                 />
                 {pieces > 1 && option.piecePrice !== undefined && (
                   <span className="text-[10px] text-gray-500">
-                    adet {formatPrice(withVat(option.piecePrice))}
+                    adet {formatPrice(option.piecePrice)}
                   </span>
                 )}
               </span>
@@ -133,7 +137,7 @@ export function CardPurchasePanel({
             .map((tier, i) => (
               <span key={i}>
                 {i > 0 && " · "}
-                {tier.minQuantity}+: {formatPrice(withVat(tier.price))}
+                {tier.minQuantity}+: {formatPrice(tier.price)}
               </span>
             ))}
         </p>
@@ -158,7 +162,7 @@ export function CardPurchasePanel({
             type="button"
             onClick={handleAdd}
             className={buttonClassName}
-            aria-label={`${productName} sepete ekle — ${formatPrice(withVat(effectiveUnitPrice * quantity))}`}
+            aria-label={`${productName} sepete ekle — ${formatPrice(effectiveUnitPrice * quantity)}`}
           >
             <ShoppingCart className="h-3.5 w-3.5 shrink-0" />
             Ekle

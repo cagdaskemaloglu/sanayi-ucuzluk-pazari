@@ -6,7 +6,7 @@ import {
   absoluteUrl,
   getPrimaryPricingOption,
   productDescriptionFallback,
-  priceIncludingVat,
+  roundPrice,
   unitSuffix,
 } from "@/lib/seo";
 
@@ -47,7 +47,7 @@ export async function GET() {
       const option = getPrimaryPricingOption(product.pricingOptions);
       if (!option || !product.mainImage) return "";
 
-      const price = priceIncludingVat(option.price, product.vatRate);
+      const price = roundPrice(option.price);
       const suffix = unitSuffix(option);
       const title = suffix ? `${product.name} - ${suffix}` : product.name;
       const description =
@@ -97,7 +97,7 @@ export async function GET() {
         (option.originalPrice !== undefined && option.originalPrice > option.price
           ? tag(
               "g:price",
-              `${priceIncludingVat(option.originalPrice, product.vatRate).toFixed(2)} TRY`
+              `${roundPrice(option.originalPrice).toFixed(2)} TRY`
             ) + tag("g:sale_price", `${price.toFixed(2)} TRY`)
           : tag("g:price", `${price.toFixed(2)} TRY`)) +
         tag("g:condition", "new") +

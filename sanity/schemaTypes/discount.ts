@@ -78,7 +78,7 @@ export const discountType = defineType({
       options: {
         list: [
           { title: "Yüzde (%)", value: "percent" },
-          { title: "Tutar (₺, adet başı, KDV hariç — sitede KDV dahil gösterilir)", value: "amount" },
+          { title: "Tutar (₺, adet başı, KDV dahil)", value: "amount" },
         ],
         layout: "radio",
       },
@@ -90,7 +90,7 @@ export const discountType = defineType({
       title: "İndirim Değeri",
       description:
         "Yüzde seçildiyse örn. 10 → %10 indirim. Tutar seçildiyse örn. 5 → " +
-        "her ADET'in KDV hariç fiyatından 5 ₺ düşülür (kolide 24 adet varsa " +
+        "her ADET'in (KDV dahil) fiyatından 5 ₺ düşülür (kolide 24 adet varsa " +
         "koli fiyatı 120 ₺ düşer). Toplu alım kademe fiyatlarına da uygulanır. " +
         "Tutar, ürünün adet fiyatına eşit veya büyükse o ürüne uygulanmaz.",
       type: "number",

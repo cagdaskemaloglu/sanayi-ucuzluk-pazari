@@ -14,7 +14,7 @@ import {
   buildShippingDetails,
   getPrimaryPricingOption,
   productDescriptionFallback,
-  priceIncludingVat,
+  roundPrice,
   truncateDescription,
 } from "@/lib/seo";
 
@@ -78,7 +78,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   // bu fiyat sayfada da ("KDV dahil" notu olarak) görünür.
   const primaryOption = getPrimaryPricingOption(product.pricingOptions);
   const offerPrice = primaryOption
-    ? priceIncludingVat(primaryOption.price, product.vatRate)
+    ? roundPrice(primaryOption.price)
     : undefined;
 
   const productJsonLd = {

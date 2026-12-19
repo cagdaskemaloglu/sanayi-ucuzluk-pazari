@@ -15,10 +15,11 @@ export function CatalogShell({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
+    // Geniş ekranı doldurur (1800px'e kadar); kategori menüsü dar ve solda.
+    <div className="mx-auto max-w-[1800px] px-3 py-4 sm:px-4 sm:py-6 lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-6 lg:px-6">
       <aside className="hidden lg:block">
         {/* top-20: yapışkan header'ın (h-16) hemen altı */}
-        <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-gray-200 bg-white p-3">
+        <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-gray-200 bg-white p-2">
           <h2 className="mb-2 px-2.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
             Kategoriler
           </h2>

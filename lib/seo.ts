@@ -1,5 +1,5 @@
 import { SITE_CONFIG } from "@/lib/constants";
-import { UNIT_LABELS, getAmountIncludingVat } from "@/lib/pricing";
+import { UNIT_LABELS } from "@/lib/pricing";
 import { calculateShippingFee, isFreeShippingEligible } from "@/lib/shipping";
 import type { PricingOption, SiteSettings } from "@/lib/sanity/types";
 
@@ -16,9 +16,9 @@ export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-/** 2 haneye yuvarlanmış, KDV dahil fiyat. */
-export function priceIncludingVat(price: number, vatRate?: number): number {
-  return Math.round(getAmountIncludingVat(price, vatRate) * 100) / 100;
+/** 2 haneye yuvarlanmış fiyat (sitedeki fiyatlar zaten KDV dahil). */
+export function roundPrice(price: number): number {
+  return Math.round((price + Number.EPSILON) * 100) / 100;
 }
 
 /**

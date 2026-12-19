@@ -11,12 +11,12 @@ export interface PricingOption {
   unitType: PricingUnitType;
   piecesPerUnit?: number;
   /**
-   * Bu birimin (1 adet / 1 kutu / 1 koli / 1 palet) KDV hariç fiyatı.
+   * Bu birimin (1 adet / 1 kutu / 1 koli / 1 palet) KDV DAHİL fiyatı.
    * Sanity'de kutu/koli/palet için ADET BAŞI fiyat girilir; fetchers
    * (normalizePricingOptions) bunu adet sayısıyla çarparak buraya yazar.
    */
   price: number;
-  /** Adet başı KDV hariç fiyat (indirim varsa indirimli). */
+  /** Adet başı KDV dahil fiyat (indirim varsa indirimli). */
   piecePrice?: number;
   /** İndirim uygulandıysa indirimsiz birim fiyatı (üstü çizili gösterilir). */
   originalPrice?: number;
@@ -31,6 +31,8 @@ export interface Category {
   slug: string;
   order?: number;
   description?: string;
+  /** Kategorinin KDV oranı (%); boşsa ana kategoriden / %20. */
+  vatRate?: number;
   _updatedAt?: string;
   /** Alt kategoriyse bağlı olduğu ana kategori. */
   parent?: CategoryRef | null;

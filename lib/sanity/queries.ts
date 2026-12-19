@@ -7,6 +7,7 @@ export const CATEGORIES_QUERY = groq`
     "slug": slug.current,
     order,
     description,
+    vatRate,
     _updatedAt,
     "parent": parent->{ _id, title, "slug": slug.current }
   }
@@ -19,6 +20,7 @@ export const CATEGORY_BY_SLUG_QUERY = groq`
     "slug": slug.current,
     order,
     description,
+    vatRate,
     _updatedAt,
     "parent": parent->{ _id, title, "slug": slug.current }
   }
@@ -41,13 +43,14 @@ export const PRODUCTS_QUERY = groq`
     stockStatus,
     pricingOptions,
     featured,
-    vatRate,
+    // KDV oranı kategoriden: alt kategori → ana kategori → %20
+    "vatRate": coalesce(category->vatRate, category->parent->vatRate, 20),
     "category": category->{ _id, title, "slug": slug.current, "parent": parent->{ _id, title, "slug": slug.current } }
   }
 `;
 
 export const FEATURED_PRODUCTS_QUERY = groq`
-  *[_type == "product" && featured == true] | order(_createdAt desc) [0...8] {
+  *[_type == "product" && featured == true] | order(_createdAt desc) [0...20] {
     _id,
     name,
     "slug": slug.current,
@@ -55,7 +58,8 @@ export const FEATURED_PRODUCTS_QUERY = groq`
     stockStatus,
     pricingOptions,
     featured,
-    vatRate,
+    // KDV oranı kategoriden: alt kategori → ana kategori → %20
+    "vatRate": coalesce(category->vatRate, category->parent->vatRate, 20),
     "category": category->{ _id, title, "slug": slug.current, "parent": parent->{ _id, title, "slug": slug.current } }
   }
 `;
@@ -76,7 +80,8 @@ export const PRODUCT_BY_SLUG_QUERY = groq`
     stockStatus,
     pricingOptions,
     featured,
-    vatRate,
+    // KDV oranı kategoriden: alt kategori → ana kategori → %20
+    "vatRate": coalesce(category->vatRate, category->parent->vatRate, 20),
     "category": category->{ _id, title, "slug": slug.current, "parent": parent->{ _id, title, "slug": slug.current } }
   }
 `;
@@ -144,7 +149,8 @@ export const PRODUCTS_BY_IDS_QUERY = groq`
     name,
     "category": category->{ _id, "parent": parent->{ _id } },
     stockStatus,
-    vatRate,
+    // KDV oranı kategoriden: alt kategori → ana kategori → %20
+    "vatRate": coalesce(category->vatRate, category->parent->vatRate, 20),
     pricingOptions
   }
 `;
@@ -166,7 +172,8 @@ export const PRODUCTS_FEED_QUERY = groq`
     stockStatus,
     pricingOptions,
     featured,
-    vatRate,
+    // KDV oranı kategoriden: alt kategori → ana kategori → %20
+    "vatRate": coalesce(category->vatRate, category->parent->vatRate, 20),
     "category": category->{ _id, title, "slug": slug.current, "parent": parent->{ _id, title, "slug": slug.current } }
   }
 `;
