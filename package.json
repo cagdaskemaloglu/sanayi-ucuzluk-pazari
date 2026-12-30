@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "prebuild": "node scripts/seed-colors.mjs"
   },
   "dependencies": {
     "@portabletext/react": "^3.1.0",
@@ -29,7 +30,8 @@
     "sanity": "^3.57.0",
     "tailwind-merge": "^2.4.0",
     "tailwindcss-animate": "^1.0.7",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "@sanity/client": "^7.26.2"
   },
   "devDependencies": {
     "@types/node": "^20",

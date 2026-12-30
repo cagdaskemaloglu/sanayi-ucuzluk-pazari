@@ -83,8 +83,20 @@ export const structure: StructureResolver = (S) =>
               { field: "title", direction: "asc" },
             ])
         ),
+      S.listItem()
+        .id("color")
+        .title("Renkler")
+        .schemaType("color")
+        .child(
+          S.documentTypeList("color")
+            .title("Renkler")
+            .defaultOrdering([
+              { field: "order", direction: "asc" },
+              { field: "name", direction: "asc" },
+            ])
+        ),
       ...S.documentTypeListItems().filter(
         (listItem) =>
-          !["siteSettings", "order", "customer", "category"].includes(listItem.getId() ?? "")
+          !["siteSettings", "order", "customer", "category", "color"].includes(listItem.getId() ?? "")
       ),
     ]);

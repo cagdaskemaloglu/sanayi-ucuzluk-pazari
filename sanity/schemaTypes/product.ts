@@ -79,8 +79,15 @@ export const productType = defineType({
     defineField({
       name: "colorOptions",
       title: "Renk Seçenekleri (opsiyonel)",
+      validation: (Rule) =>
+        Rule.custom((value) => {
+          const refs = (Array.isArray(value) ? value : [])
+            .map((item) => (item as { color?: { _ref?: string } }).color?._ref)
+            .filter(Boolean);
+          return new Set(refs).size === refs.length ? true : "Aynı renk birden fazla kez eklenmiş.";
+        }),
       description:
-        "Ürün farklı renklerde satılıyorsa renkleri ekleyin; müşteri sipariş " +
+        "Ürün farklı renklerde satılıyorsa renkleri listeden seçin; müşteri sipariş " +
         "verirken renk seçmek zorunda olur ve seçtiği renk size siparişte " +
         "ulaşır. Bir renge fotoğraf eklerseniz, müşteri o rengi seçince " +
         "ürün fotoğrafı o renge geçer. Stok takibi yapacaksanız her rengin " +
@@ -93,23 +100,16 @@ export const productType = defineType({
           title: "Renk",
           fields: [
             defineField({
-              name: "name",
-              title: "Renk Adı",
-              description: "Örn. Kırmızı, Siyah, Şeffaf",
-              type: "string",
-              validation: (Rule) => Rule.required(),
-            }),
-            defineField({
-              name: "hex",
-              title: "Renk Kodu (opsiyonel)",
+              name: "color",
+              title: "Renk",
               description:
-                "Sitede renk kutucuğu olarak gösterilir. Örn. #E53935. Boşsa " +
-                "yalnızca renk adı yazar.",
-              type: "string",
-              validation: (Rule) =>
-                Rule.regex(/^#([0-9A-Fa-f]{3}){1,2}$/, { name: "hexRenk" }).warning(
-                  "Geçerli bir renk kodu girin, örn. #E53935"
-                ),
+                "Renkler listesinden seçin. Listede yoksa sağdaki 'Create' ile " +
+                "yeni renk ekleyebilir veya Studio → Renkler bölümünden " +
+                "tanımlayabilirsiniz.",
+              type: "reference",
+              to: [{ type: "color" }],
+              options: { disableNew: false },
+              validation: (Rule) => Rule.required(),
             }),
             defineField({
               name: "images",
@@ -129,10 +129,14 @@ export const productType = defineType({
             }),
           ],
           preview: {
-            select: { title: "name", hex: "hex", stock: "stockQuantity", media: "images.0" },
+            select: { title: "color.name", hex: "color.hex", stock: "stockQuantity", media: "images.0" },
             prepare({ title, hex, stock, media }) {
               const stockText = typeof stock === "number" ? `Stok: ${stock} adet` : "Stok takibi yok";
-              return { title, subtitle: [hex, stockText].filter(Boolean).join(" · "), media };
+              return {
+                title: title || "Renk seçilmedi",
+                subtitle: [hex, stockText].filter(Boolean).join(" · "),
+                media,
+              };
             },
           },
         },

@@ -42,7 +42,8 @@ export const PRODUCTS_QUERY = groq`
     mainImage,
     stockStatus,
     stockQuantity,
-    colorOptions[]{ _key, name, hex, images, stockQuantity },
+    // Renk adı ve kodu Renkler listesinden; rengi silinmiş seçenekler atlanır.
+    "colorOptions": colorOptions[defined(color->name)]{ _key, "name": color->name, "hex": color->hex, images, stockQuantity },
     pricingOptions,
     featured,
     // KDV oranı kategoriden: alt kategori → ana kategori → %20
@@ -59,7 +60,8 @@ export const FEATURED_PRODUCTS_QUERY = groq`
     mainImage,
     stockStatus,
     stockQuantity,
-    colorOptions[]{ _key, name, hex, images, stockQuantity },
+    // Renk adı ve kodu Renkler listesinden; rengi silinmiş seçenekler atlanır.
+    "colorOptions": colorOptions[defined(color->name)]{ _key, "name": color->name, "hex": color->hex, images, stockQuantity },
     pricingOptions,
     featured,
     // KDV oranı kategoriden: alt kategori → ana kategori → %20
@@ -83,7 +85,8 @@ export const PRODUCT_BY_SLUG_QUERY = groq`
     mpn,
     stockStatus,
     stockQuantity,
-    colorOptions[]{ _key, name, hex, images, stockQuantity },
+    // Renk adı ve kodu Renkler listesinden; rengi silinmiş seçenekler atlanır.
+    "colorOptions": colorOptions[defined(color->name)]{ _key, "name": color->name, "hex": color->hex, images, stockQuantity },
     pricingOptions,
     featured,
     // KDV oranı kategoriden: alt kategori → ana kategori → %20
@@ -156,7 +159,8 @@ export const PRODUCTS_BY_IDS_QUERY = groq`
     "category": category->{ _id, "parent": parent->{ _id } },
     stockStatus,
     stockQuantity,
-    colorOptions[]{ _key, name, hex, images, stockQuantity },
+    // Renk adı ve kodu Renkler listesinden; rengi silinmiş seçenekler atlanır.
+    "colorOptions": colorOptions[defined(color->name)]{ _key, "name": color->name, "hex": color->hex, images, stockQuantity },
     // KDV oranı kategoriden: alt kategori → ana kategori → %20
     "vatRate": coalesce(category->vatRate, category->parent->vatRate, 20),
     pricingOptions
@@ -179,7 +183,8 @@ export const PRODUCTS_FEED_QUERY = groq`
     mpn,
     stockStatus,
     stockQuantity,
-    colorOptions[]{ _key, name, hex, images, stockQuantity },
+    // Renk adı ve kodu Renkler listesinden; rengi silinmiş seçenekler atlanır.
+    "colorOptions": colorOptions[defined(color->name)]{ _key, "name": color->name, "hex": color->hex, images, stockQuantity },
     pricingOptions,
     featured,
     // KDV oranı kategoriden: alt kategori → ana kategori → %20

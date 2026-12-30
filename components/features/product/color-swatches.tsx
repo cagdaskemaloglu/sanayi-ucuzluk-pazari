@@ -55,10 +55,14 @@ export function ColorSwatches({
               <span
                 className={cn(
                   "flex shrink-0 items-center justify-center rounded-full border border-black/10",
-                  size === "sm" ? "h-4 w-4" : "h-5 w-5",
-                  !color.hex && "bg-gray-100"
+                  size === "sm" ? "h-4 w-4" : "h-5 w-5"
                 )}
-                style={color.hex ? { backgroundColor: color.hex } : undefined}
+                // Renk kodu yoksa (ör. Şeffaf) damalı desen.
+                style={
+                  color.hex
+                    ? { backgroundColor: color.hex }
+                    : { background: "repeating-conic-gradient(#d1d5db 0% 25%, #fff 0% 50%) 50% / 8px 8px" }
+                }
               >
                 {isSelected && <Check className={cn("text-white mix-blend-difference", size === "sm" ? "h-2.5 w-2.5" : "h-3 w-3")} />}
               </span>

@@ -5,6 +5,7 @@ import { postType } from "./post";
 import { orderType } from "./order";
 import { discountType } from "./discount";
 import { customerType } from "./customer";
+import { colorType } from "./color";
 
 export const schemaTypes = [
   categoryType,
@@ -14,4 +15,5 @@ export const schemaTypes = [
   orderType,
   discountType,
   customerType,
+  colorType,
 ];
