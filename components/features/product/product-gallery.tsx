@@ -1,24 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import type { Image as SanityImage } from "sanity";
 import { urlForImage } from "@/lib/sanity/image";
 import { cn } from "@/lib/utils";
+import { useSelectedColor } from "@/components/features/product/selected-color";
+import type { ColorOption } from "@/lib/sanity/types";
 
 interface ProductGalleryProps {
   productName: string;
   mainImage: SanityImage;
   gallery?: SanityImage[];
+  colorOptions?: ColorOption[] | null;
 }
 
 export function ProductGallery({
   productName,
   mainImage,
   gallery,
+  colorOptions,
 }: ProductGalleryProps) {
-  const images = [mainImage, ...(gallery ?? [])];
+  // Seçilen renge fotoğraf tanımlıysa galeri o rengin fotoğraflarını gösterir.
+  const { colorKey } = useSelectedColor();
+  const colorImages = colorOptions?.find((color) => color._key === colorKey)?.images ?? [];
+  const images = colorImages.length > 0 ? colorImages : [mainImage, ...(gallery ?? [])];
   const [activeIndex, setActiveIndex] = useState(0);
+  useEffect(() => setActiveIndex(0), [colorKey]);
   const activeImage = images[activeIndex];
   const activeUrl = activeImage
     ? urlForImage(activeImage).width(800).height(800).url()

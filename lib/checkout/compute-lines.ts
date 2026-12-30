@@ -1,8 +1,10 @@
 import {
   UNIT_LABELS,
   getEffectiveUnitPrice,
+  piecesInUnit,
   splitVat,
 } from "@/lib/pricing";
+import { availablePieces, hasColors } from "@/lib/stock";
 import type { ProductCheckoutData } from "@/lib/sanity/types";
 
 // Ödeme tutarı ASLA tarayıcıdan alınmaz: tarayıcı sadece (ürün, birim, adet)
@@ -14,13 +16,19 @@ export interface CheckoutItemInput {
   productId: string;
   unitType: string;
   quantity: number;
+  /** Renk seçenekli ürünlerde seçilen rengin anahtarı (zorunlu). */
+  colorKey?: string;
 }
 
 export interface CheckoutLine {
   productId: string;
   productName: string;
+  colorKey?: string;
+  colorName?: string;
   unitLabel: string;
   quantity: number;
+  /** Stoktan düşülecek adet (birim × birimdeki adet). */
+  pieces: number;
   /** KDV dahil birim fiyat (kayıt/gösterim için). */
   unitPriceIncludingVat: number;
   lineTotalExcludingVat: number;
@@ -50,6 +58,7 @@ export function computeCheckoutLines(
 ): ComputeCheckoutResult {
   const productById = new Map(products.map((product) => [product._id, product]));
   const lines: CheckoutLine[] = [];
+  const piecesByStock = new Map<string, number>();
 
   for (const item of items) {
     if (
@@ -73,6 +82,35 @@ export function computeCheckoutLines(
       return { ok: false, error: `"${product.name}" şu anda stokta yok.` };
     }
 
+    // Renk seçenekli üründe renk seçimi zorunlu ve geçerli olmalı.
+    let color: { _key: string; name: string } | undefined;
+    if (hasColors(product)) {
+      color = product.colorOptions?.find((option) => option._key === item.colorKey);
+      if (!color) {
+        return {
+          ok: false,
+          error: `"${product.name}" için renk seçimi gerekli. Lütfen ürünü renk seçerek tekrar sepete ekleyin.`,
+        };
+      }
+    }
+
+    // Stok: aynı ürünün (ve rengin) farklı birimleri tek stoktan düşer.
+    const pieces = item.quantity * piecesInUnit(option);
+    const stockKey = `${product._id}:${color?._key ?? ""}`;
+    const requestedPieces = (piecesByStock.get(stockKey) ?? 0) + pieces;
+    piecesByStock.set(stockKey, requestedPieces);
+    const available = availablePieces(product, color?._key);
+    if (available !== null && requestedPieces > available) {
+      const label = color ? `${product.name} (${color.name})` : product.name;
+      return {
+        ok: false,
+        error:
+          available > 0
+            ? `"${label}" için stokta ${available} adet kaldı. Lütfen sepetinizdeki miktarı azaltın.`
+            : `"${label}" şu anda stokta yok.`,
+      };
+    }
+
     const unitPrice = getEffectiveUnitPrice(
       option.price,
       item.quantity,
@@ -89,6 +127,8 @@ export function computeCheckoutLines(
     lines.push({
       productId: product._id,
       productName: product.name,
+      ...(color ? { colorKey: color._key, colorName: color.name } : {}),
+      pieces,
       unitLabel: UNIT_LABELS[item.unitType] ?? item.unitType,
       quantity: item.quantity,
       unitPriceIncludingVat: round2(lineTotalIncludingVat / item.quantity),

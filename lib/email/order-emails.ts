@@ -22,10 +22,18 @@ export interface PaidOrderForEmail {
   customerAddress: string;
   items: {
     productName: string;
+    colorName?: string;
+    colorKey?: string;
+    productId?: string;
+    pieces?: number;
+    stockDeducted?: number;
+    _key?: string;
     unitLabel: string;
     quantity: number;
     lineTotal: number;
   }[];
+  /** Ödeme onayında stok yetersizdiyse uyarı metni (mağaza e-postasında). */
+  stockShortage?: string;
   totalIncludingVat: number;
   shippingFee?: number;
   grandTotal?: number;
@@ -61,7 +69,7 @@ function itemsTableHtml(order: PaidOrderForEmail): string {
     .map(
       (item) => `
         <tr>
-          <td style="padding:6px 8px;border-bottom:1px solid #eee">${escapeHtml(item.productName)}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #eee">${escapeHtml(item.productName)}${item.colorName ? `<br><span style="color:#6b7280;font-size:12px">Renk: ${escapeHtml(item.colorName)}</span>` : ""}</td>
           <td style="padding:6px 8px;border-bottom:1px solid #eee;white-space:nowrap">${escapeHtml(item.unitLabel)} × ${escapeHtml(item.quantity)}</td>
           <td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${escapeHtml(formatPrice(item.lineTotal))}</td>
         </tr>`
@@ -101,7 +109,7 @@ function itemsText(order: PaidOrderForEmail): string {
   return [
     ...order.items.map(
       (item) =>
-        `- ${item.productName} (${item.unitLabel} x ${item.quantity}): ${formatPrice(item.lineTotal)}`
+        `- ${item.productName}${item.colorName ? ` [Renk: ${item.colorName}]` : ""} (${item.unitLabel} x ${item.quantity}): ${formatPrice(item.lineTotal)}`
     ),
     `Ürünler: ${formatPrice(order.totalIncludingVat)}`,
     `Kargo: ${shippingFee > 0 ? formatPrice(shippingFee) : "Ücretsiz"}`,
@@ -136,6 +144,7 @@ export async function sendShopOrderNotification(
     `Yeni sipariş: ${order.orderNumber}`,
     `
     <p style="margin:0 0 16px">Online ödemesi alınan yeni bir sipariş var. Tahsil edilen tutar: <strong>${escapeHtml(formatPrice(order.paidTotal))}</strong></p>
+    ${order.stockShortage ? `<div style="margin:0 0 16px;padding:12px 16px;border-left:4px solid #dc2626;background:#fef2f2;color:#991b1b"><strong>⚠️ Stok uyarısı:</strong> Ödeme onaylandığında bazı ürünlerin stoğu yetersizdi. Müşteriyle iletişime geçin.<br><span style="white-space:pre-line">${escapeHtml(order.stockShortage)}</span></div>` : ""}
     <h2 style="font-size:15px;margin:16px 0 8px">Müşteri</h2>
     <p style="margin:0;line-height:1.6">
       ${escapeHtml(fullName)}<br>
@@ -154,6 +163,7 @@ export async function sendShopOrderNotification(
   const text = [
     `Yeni sipariş: ${order.orderNumber}`,
     `Tahsil edilen: ${formatPrice(order.paidTotal)}`,
+    ...(order.stockShortage ? ["", `⚠️ STOK UYARISI (müşteriyle iletişime geçin):`, order.stockShortage] : []),
     "",
     `Müşteri: ${fullName}`,
     `Telefon: ${order.customerPhone}`,

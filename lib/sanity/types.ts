@@ -44,12 +44,24 @@ export interface CategoryRef {
   slug: string;
 }
 
+export interface ColorOption {
+  _key: string;
+  name: string;
+  hex?: string;
+  images?: Image[];
+  /** Bu rengin stok adedi (ADET); tanımsızsa stok takibi yok. */
+  stockQuantity?: number | null;
+}
+
 export interface ProductListItem {
   _id: string;
   name: string;
   slug: string;
   mainImage: Image;
   stockStatus: "in_stock" | "out_of_stock";
+  /** Stok adedi (ADET); tanımsızsa stok takibi yok. Renkli ürünlerde renk bazında. */
+  stockQuantity?: number | null;
+  colorOptions?: ColorOption[] | null;
   pricingOptions: PricingOption[];
   featured?: boolean;
   vatRate?: number;
@@ -124,6 +136,8 @@ export interface ProductCheckoutData {
   name: string;
   category?: { _id?: string; parent?: { _id?: string } | null } | null;
   stockStatus: "in_stock" | "out_of_stock";
+  stockQuantity?: number | null;
+  colorOptions?: ColorOption[] | null;
   vatRate?: number;
   pricingOptions: PricingOption[];
 }

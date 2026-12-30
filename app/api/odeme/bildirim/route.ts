@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { getPaytrConfig, verifyPaytrNotification } from "@/lib/paytr/client";
 import { getWriteClient } from "@/lib/sanity/write-client";
+import { moveStockForOrder } from "@/lib/stock-server";
 import { getSiteSettings } from "@/lib/sanity/fetchers";
 import { SITE_CONFIG } from "@/lib/constants";
 import {
@@ -31,8 +32,8 @@ const ORDER_QUERY = `*[_type == "order" && orderNumber == $orderNumber][0]{
   _id, _rev, status, orderNumber,
   customerName, customerSurname, customerEmail, customerPhone,
   customerCity, customerDistrict, customerAddress, customerTaxNumber,
-  items[]{ productName, unitLabel, quantity, lineTotal },
-  totalIncludingVat, shippingFee, grandTotal
+  items[]{ _key, productName, colorName, colorKey, productId, pieces, unitLabel, quantity, lineTotal },
+  totalIncludingVat, shippingFee, grandTotal, stockDeductedAt
 }`;
 
 function isRevisionConflict(error: unknown): boolean {
@@ -194,6 +195,34 @@ export async function POST(request: NextRequest) {
     // "OK" DÖNMEYİZ: PayTR bildirimi daha sonra tekrar göndersin.
     console.error("PayTR bildirimi işlenemedi:", error);
     return plain("error", 500);
+  }
+
+  // Ödeme onaylandı: stoğu düş (bir kez). Stok yetersizse sipariş ve
+  // mağazaya giden e-posta uyarı taşır. Hata PayTR'a yansıtılmaz.
+  if (paidOrder && paidOrderId && !(paidOrder as { stockDeductedAt?: string }).stockDeductedAt) {
+    try {
+      const { shortages, deductedByKey } = await moveStockForOrder(paidOrder.items ?? [], -1);
+      const stockShortage = shortages.join("\n");
+      // Gerçekte düşülen adetler satırlara yazılır; iptalde yalnızca bu
+      // kadarı geri eklenir (stok yetersizse düşülen, satılandan azdır).
+      const perLine = Object.fromEntries(
+        Object.entries(deductedByKey).map(([key, amount]) => [`items[_key=="${key}"].stockDeducted`, amount])
+      );
+      await writeClient
+        .patch(paidOrderId)
+        .set({
+          stockDeductedAt: new Date().toISOString(),
+          ...perLine,
+          ...(stockShortage ? { stockShortage } : {}),
+        })
+        .commit();
+      if (stockShortage) {
+        console.warn("Stok yetersizdi:", merchantOid, stockShortage);
+        paidOrder = { ...paidOrder, stockShortage };
+      }
+    } catch (error) {
+      console.error("Stok düşülemedi (sipariş etkilenmedi):", merchantOid, error);
+    }
   }
 
   if (paidOrder && paidOrderId) {

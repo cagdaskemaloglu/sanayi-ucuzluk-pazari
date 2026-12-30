@@ -102,6 +102,7 @@ export default async function SiparisDetayPage({ params }: { params: { orderNumb
               <div className="min-w-0">
                 <p className="font-medium text-gray-800">{item.productName}</p>
                 <p className="text-xs text-gray-500">
+                  {item.colorName ? `${item.colorName} · ` : ""}
                   {item.unitLabel} × {item.quantity}
                 </p>
               </div>

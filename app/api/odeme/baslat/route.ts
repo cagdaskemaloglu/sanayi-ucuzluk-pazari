@@ -114,6 +114,9 @@ function parseItems(raw: unknown): CheckoutItemInput[] | null {
       productId: candidate.productId,
       unitType: candidate.unitType,
       quantity: candidate.quantity,
+      ...(typeof candidate.colorKey === "string" && candidate.colorKey
+        ? { colorKey: candidate.colorKey.slice(0, 64) }
+        : {}),
     });
   }
   return items;
@@ -216,7 +219,7 @@ export async function POST(request: NextRequest) {
   // Her satırı "adet 1" olarak, satır toplamıyla gönderiyoruz: böylece
   // birim fiyat yuvarlamasından kaynaklı kuruş farkları oluşmaz.
   const basket: BasketLine[] = lines.map((line) => [
-    `${line.productName} (${line.unitLabel} x ${line.quantity})`.slice(0, 100),
+    `${line.productName}${line.colorName ? ` - ${line.colorName}` : ""} (${line.unitLabel} x ${line.quantity})`.slice(0, 100),
     line.lineTotalIncludingVat.toFixed(2),
     1,
   ]);
@@ -287,6 +290,9 @@ export async function POST(request: NextRequest) {
           _type: "orderItem",
           _key: `line-${index}`,
           productName: line.productName,
+          ...(line.colorName ? { colorName: line.colorName, colorKey: line.colorKey } : {}),
+          productId: line.productId,
+          pieces: line.pieces,
           unitLabel: line.unitLabel,
           quantity: line.quantity,
           unitPrice: line.unitPriceIncludingVat,

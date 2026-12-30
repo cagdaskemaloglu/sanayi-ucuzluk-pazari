@@ -37,7 +37,7 @@ export interface CustomerOrderDetail {
   customerDistrict?: string;
   customerAddress: string;
   customerTaxNumber?: string;
-  items: { productName: string; unitLabel: string; quantity: number; unitPrice: number; lineTotal: number }[];
+  items: { productName: string; colorName?: string; unitLabel: string; quantity: number; unitPrice: number; lineTotal: number }[];
   totalExcludingVat?: number;
   totalVat?: number;
   totalIncludingVat: number;
@@ -71,7 +71,7 @@ export async function getCustomerOrder(
       orderNumber, status, "createdAt": _createdAt, paidAt,
       customerName, customerSurname, customerPhone, customerEmail,
       customerCity, customerDistrict, customerAddress, customerTaxNumber,
-      items[]{ productName, unitLabel, quantity, unitPrice, lineTotal },
+      items[]{ productName, colorName, unitLabel, quantity, unitPrice, lineTotal },
       totalExcludingVat, totalVat, totalIncludingVat, shippingFee, grandTotal,
       carrier, trackingNumber, trackingUrl
     }`,

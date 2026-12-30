@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { SIGNATURE_HEADER_NAME, isValidSignature } from "@sanity/webhook";
 import { getWriteClient } from "@/lib/sanity/write-client";
+import { moveStockForOrder } from "@/lib/stock-server";
 import { getSiteSettings } from "@/lib/sanity/fetchers";
 import { SITE_CONFIG } from "@/lib/constants";
 import {
@@ -31,6 +32,8 @@ export const dynamic = "force-dynamic";
 interface StoredOrder extends OrderForStatusEmail {
   _id: string;
   _rev: string;
+  stockDeductedAt?: string;
+  stockRestoredAt?: string;
   status?: string;
   statusEmails?: { _key: string; status?: string; result?: string }[];
 }
@@ -39,8 +42,9 @@ const ORDER_QUERY = `*[_type == "order" && _id == $id][0]{
   _id, _rev, status, orderNumber,
   customerName, customerSurname, customerEmail, customerPhone,
   customerCity, customerDistrict, customerAddress, customerTaxNumber,
-  items[]{ productName, unitLabel, quantity, lineTotal },
+  items[]{ _key, productName, colorName, colorKey, productId, pieces, stockDeducted, unitLabel, quantity, lineTotal },
   totalIncludingVat, shippingFee, grandTotal, paidTotal,
+  stockDeductedAt, stockRestoredAt,
   carrier, trackingNumber, trackingUrl, statusNote,
   statusEmails[]{ _key, status, result }
 }`;
@@ -93,11 +97,39 @@ export async function POST(request: Request) {
     return text("sanity token not configured", 500);
   }
 
-  const order = await writeClient.fetch<StoredOrder | null>(ORDER_QUERY, {
+  let order = await writeClient.fetch<StoredOrder | null>(ORDER_QUERY, {
     id: documentId,
   });
   if (!order) {
     return text("order not found");
+  }
+
+  // İptal / İade: ödemede düşülen stoğu bir kez geri ekle. Önce siparişe
+  // "geri eklendi" işareti (ifRevisionId) konur ki eşzamanlı ikinci istek
+  // stoğu iki kez eklemesin; ekleme başarısız olursa işaret kaldırılır.
+  if (order.status === "cancelled" && order.stockDeductedAt && !order.stockRestoredAt) {
+    try {
+      await writeClient
+        .patch(order._id)
+        .ifRevisionId(order._rev)
+        .set({ stockRestoredAt: new Date().toISOString() })
+        .commit();
+    } catch (error) {
+      if (isRevisionConflict(error)) return text("concurrent update, retry later", 503);
+      console.error("Stok iadesi işaretlenemedi:", order.orderNumber, error);
+      return text("error", 500);
+    }
+    try {
+      await moveStockForOrder(order.items ?? [], 1);
+      console.log("İptal edilen siparişin stoğu geri eklendi:", order.orderNumber);
+    } catch (error) {
+      console.error("Stok geri eklenemedi:", order.orderNumber, error);
+      await writeClient.patch(order._id).unset(["stockRestoredAt"]).commit().catch(() => undefined);
+      return text("stock restore failed", 500);
+    }
+    // Güncel revizyonla devam (e-posta kaydı ifRevisionId kullanıyor).
+    order = await writeClient.fetch<StoredOrder | null>(ORDER_QUERY, { id: documentId });
+    if (!order) return text("order not found");
   }
 
   const status = order.status ?? "";

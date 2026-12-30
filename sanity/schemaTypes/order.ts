@@ -238,15 +238,24 @@ export const orderType = defineType({
           name: "orderItem",
           fields: [
             defineField({ name: "productName", title: "Ürün Adı", type: "string" }),
+            defineField({ name: "colorName", title: "Renk", type: "string" }),
             defineField({ name: "unitLabel", title: "Birim", type: "string" }),
             defineField({ name: "quantity", title: "Miktar", type: "number" }),
             defineField({ name: "unitPrice", title: "Birim Fiyat (KDV Dahil)", type: "number" }),
             defineField({ name: "lineTotal", title: "Satır Toplamı", type: "number" }),
+            // Stok düşme / iade için (Studio'da gizli).
+            defineField({ name: "productId", type: "string", hidden: true }),
+            defineField({ name: "colorKey", type: "string", hidden: true }),
+            defineField({ name: "pieces", title: "Satılan Adet", type: "number", hidden: true }),
+            defineField({ name: "stockDeducted", title: "Stoktan Düşülen Adet", type: "number", hidden: true }),
           ],
           preview: {
-            select: { title: "productName", quantity: "quantity", price: "lineTotal" },
-            prepare({ title, quantity, price }) {
-              return { title: `${title} x${quantity} — ${price} ₺` };
+            select: { title: "productName", color: "colorName", unit: "unitLabel", quantity: "quantity", price: "lineTotal" },
+            prepare({ title, color, unit, quantity, price }) {
+              return {
+                title: `${title}${color ? ` (${color})` : ""}`,
+                subtitle: `${unit ?? ""} × ${quantity} — ${price} ₺`,
+              };
             },
           },
         },
@@ -311,6 +320,20 @@ export const orderType = defineType({
       type: "datetime",
       readOnly: true,
     }),
+    defineField({
+      name: "stockShortage",
+      group: "durum",
+      title: "⚠️ Stok Uyarısı",
+      description:
+        "Ödeme onaylandığında bu ürünlerin stoğu yetersizdi (aynı anda başka " +
+        "bir sipariş verilmiş olabilir). Müşteriyle iletişime geçin.",
+      type: "text",
+      rows: 2,
+      readOnly: true,
+      hidden: ({ document }) => !document?.stockShortage,
+    }),
+    defineField({ name: "stockDeductedAt", title: "Stoktan Düşüldü", type: "datetime", group: "odeme", readOnly: true }),
+    defineField({ name: "stockRestoredAt", title: "Stok Geri Eklendi (iptal)", type: "datetime", group: "odeme", readOnly: true }),
     defineField({
       name: "notificationEmailSentAt",
       group: "odeme",

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductGallery } from "@/components/features/product/product-gallery";
 import { ProductPricingSelector } from "@/components/features/product/product-pricing-selector";
+import { SelectedColorProvider } from "@/components/features/product/selected-color";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ShippingDayBadge } from "@/components/features/product/shipping-day-badge";
 import { getProductBySlug, getSiteSettings } from "@/lib/sanity/fetchers";
@@ -175,11 +176,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </span>
       </nav>
 
+      <SelectedColorProvider>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
         <ProductGallery
           productName={product.name}
           mainImage={product.mainImage}
           gallery={product.gallery}
+          colorOptions={product.colorOptions}
         />
 
         <div>
@@ -217,6 +220,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
               pricingOptions={product.pricingOptions}
               isOutOfStock={isOutOfStock}
               vatRate={product.vatRate}
+              stockQuantity={product.stockQuantity}
+              colorOptions={product.colorOptions}
               categoryIds={[product.category?._id, product.category?.parent?._id].filter(
                 (id): id is string => Boolean(id)
               )}
@@ -224,6 +229,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </div>
         </div>
       </div>
+      </SelectedColorProvider>
     </div>
   );
 }

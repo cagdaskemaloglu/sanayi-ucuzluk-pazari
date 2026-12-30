@@ -41,6 +41,8 @@ export const PRODUCTS_QUERY = groq`
     "slug": slug.current,
     mainImage,
     stockStatus,
+    stockQuantity,
+    colorOptions[]{ _key, name, hex, images, stockQuantity },
     pricingOptions,
     featured,
     // KDV oranı kategoriden: alt kategori → ana kategori → %20
@@ -56,6 +58,8 @@ export const FEATURED_PRODUCTS_QUERY = groq`
     "slug": slug.current,
     mainImage,
     stockStatus,
+    stockQuantity,
+    colorOptions[]{ _key, name, hex, images, stockQuantity },
     pricingOptions,
     featured,
     // KDV oranı kategoriden: alt kategori → ana kategori → %20
@@ -78,6 +82,8 @@ export const PRODUCT_BY_SLUG_QUERY = groq`
     gtin,
     mpn,
     stockStatus,
+    stockQuantity,
+    colorOptions[]{ _key, name, hex, images, stockQuantity },
     pricingOptions,
     featured,
     // KDV oranı kategoriden: alt kategori → ana kategori → %20
@@ -149,6 +155,8 @@ export const PRODUCTS_BY_IDS_QUERY = groq`
     name,
     "category": category->{ _id, "parent": parent->{ _id } },
     stockStatus,
+    stockQuantity,
+    colorOptions[]{ _key, name, hex, images, stockQuantity },
     // KDV oranı kategoriden: alt kategori → ana kategori → %20
     "vatRate": coalesce(category->vatRate, category->parent->vatRate, 20),
     pricingOptions
@@ -170,6 +178,8 @@ export const PRODUCTS_FEED_QUERY = groq`
     gtin,
     mpn,
     stockStatus,
+    stockQuantity,
+    colorOptions[]{ _key, name, hex, images, stockQuantity },
     pricingOptions,
     featured,
     // KDV oranı kategoriden: alt kategori → ana kategori → %20

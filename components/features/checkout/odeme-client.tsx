@@ -189,6 +189,7 @@ export function OdemeClient({ shipping, member }: OdemeClientProps) {
             productId: item.productId,
             unitType: item.unitType,
             quantity: item.quantity,
+            ...(item.colorKey ? { colorKey: item.colorKey } : {}),
           })),
         }),
       });

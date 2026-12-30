@@ -77,6 +77,68 @@ export const productType = defineType({
       of: [{ type: "image", options: { hotspot: true } }],
     }),
     defineField({
+      name: "colorOptions",
+      title: "Renk Seçenekleri (opsiyonel)",
+      description:
+        "Ürün farklı renklerde satılıyorsa renkleri ekleyin; müşteri sipariş " +
+        "verirken renk seçmek zorunda olur ve seçtiği renk size siparişte " +
+        "ulaşır. Bir renge fotoğraf eklerseniz, müşteri o rengi seçince " +
+        "ürün fotoğrafı o renge geçer. Stok takibi yapacaksanız her rengin " +
+        "stoğunu ayrı girin.",
+      type: "array",
+      of: [
+        {
+          type: "object",
+          name: "colorOption",
+          title: "Renk",
+          fields: [
+            defineField({
+              name: "name",
+              title: "Renk Adı",
+              description: "Örn. Kırmızı, Siyah, Şeffaf",
+              type: "string",
+              validation: (Rule) => Rule.required(),
+            }),
+            defineField({
+              name: "hex",
+              title: "Renk Kodu (opsiyonel)",
+              description:
+                "Sitede renk kutucuğu olarak gösterilir. Örn. #E53935. Boşsa " +
+                "yalnızca renk adı yazar.",
+              type: "string",
+              validation: (Rule) =>
+                Rule.regex(/^#([0-9A-Fa-f]{3}){1,2}$/, { name: "hexRenk" }).warning(
+                  "Geçerli bir renk kodu girin, örn. #E53935"
+                ),
+            }),
+            defineField({
+              name: "images",
+              title: "Bu Rengin Fotoğrafları (opsiyonel)",
+              type: "array",
+              of: [{ type: "image", options: { hotspot: true } }],
+            }),
+            defineField({
+              name: "stockQuantity",
+              title: "Bu Rengin Stok Adedi (opsiyonel)",
+              description:
+                "ADET olarak girin (koli değil). Boş bırakılırsa bu renk için " +
+                "stok takibi yapılmaz. Satış oldukça otomatik düşer; 0 olunca " +
+                "bu renk satın alınamaz.",
+              type: "number",
+              validation: (Rule) => Rule.min(0).integer(),
+            }),
+          ],
+          preview: {
+            select: { title: "name", hex: "hex", stock: "stockQuantity", media: "images.0" },
+            prepare({ title, hex, stock, media }) {
+              const stockText = typeof stock === "number" ? `Stok: ${stock} adet` : "Stok takibi yok";
+              return { title, subtitle: [hex, stockText].filter(Boolean).join(" · "), media };
+            },
+          },
+        },
+      ],
+    }),
+    defineField({
       name: "description",
       title: "Açıklama",
       type: "text",
@@ -104,6 +166,20 @@ export const productType = defineType({
       },
       initialValue: "in_stock",
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "stockQuantity",
+      title: "Stok Adedi (opsiyonel)",
+      description:
+        "Elinizdeki stok, ADET olarak (24'lük bir koli satılınca 24 düşer). " +
+        "Ödeme onaylandıkça otomatik azalır, sipariş iptal edilince geri " +
+        "eklenir; 0 olunca ürün 'Stokta Yok' görünür. Boş bırakılırsa stok " +
+        "takibi yapılmaz (yukarıdaki Stok Durumu geçerli olur). Renk " +
+        "seçenekli ürünlerde stok her renk için ayrı girilir.",
+      type: "number",
+      validation: (Rule) => Rule.min(0).integer(),
+      hidden: ({ document }) =>
+        Array.isArray(document?.colorOptions) && document.colorOptions.length > 0,
     }),
     defineField({
       // ESKİ ALAN — artık kullanılmıyor: KDV oranı ürünün kategorisinden

@@ -112,6 +112,9 @@ export function CartSheet({ shipping }: CartSheetProps) {
                         {item.productName}
                       </Link>
                       <p className="mt-0.5 text-xs text-gray-500">
+                        {item.colorName && (
+                          <span className="font-medium text-gray-700">{item.colorName} · </span>
+                        )}
                         {UNIT_LABELS[item.unitType] ?? item.unitType}
                         {item.piecesPerUnit && item.unitType !== "adet"
                           ? ` (${item.piecesPerUnit} adet)`
@@ -131,6 +134,7 @@ export function CartSheet({ shipping }: CartSheetProps) {
                             updateQuantity(item.id, quantity)
                           }
                           allowRemove
+                          max={item.maxQuantity}
                           className="gap-1.5"
                           buttonClassName="flex h-7 w-7 items-center justify-center rounded border border-gray-300 text-gray-600 hover:bg-gray-50 active:bg-gray-100"
                           inputClassName="h-7 w-12 rounded border border-gray-200"

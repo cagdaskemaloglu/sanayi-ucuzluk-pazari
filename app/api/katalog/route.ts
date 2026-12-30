@@ -30,6 +30,14 @@ export async function GET() {
         "KDV Oranı (%)": product.vatRate ?? 20,
         "Birim Fiyatı (KDV Hariç, ₺)": splitVat(option.price, product.vatRate).net,
         "Toplu Alım Kademeleri": bulkTiersText,
+        Renkler: (product.colorOptions ?? []).map((color) => color.name).join(", "),
+        "Stok (adet)": product.colorOptions?.length
+          ? product.colorOptions
+              .map((color) => `${color.name}: ${typeof color.stockQuantity === "number" ? color.stockQuantity : "-"}`)
+              .join(" | ")
+          : typeof product.stockQuantity === "number"
+            ? product.stockQuantity
+            : "",
         "Stok Durumu":
           product.stockStatus === "out_of_stock" ? "Stokta Yok" : "Stokta Var",
       });
@@ -49,6 +57,8 @@ export async function GET() {
     { wch: 12 }, // KDV Oranı
     { wch: 18 }, // Birim Fiyatı (KDV Hariç)
     { wch: 30 }, // Toplu Alım Kademeleri
+    { wch: 24 }, // Renkler
+    { wch: 24 }, // Stok (adet)
     { wch: 12 }, // Stok Durumu
   ];
 

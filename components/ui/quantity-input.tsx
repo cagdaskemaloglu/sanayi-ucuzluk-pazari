@@ -15,6 +15,8 @@ interface QuantityInputProps {
    * Klavyeyle girilen değer her zaman en az 1'dir.
    */
   allowRemove?: boolean;
+  /** Üst sınır (ör. stok). Verilmezse MAX_QUANTITY. */
+  max?: number | null;
   className?: string;
   buttonClassName?: string;
   inputClassName?: string;
@@ -28,6 +30,7 @@ export function QuantityInput({
   value,
   onChange,
   allowRemove = false,
+  max,
   className,
   buttonClassName,
   inputClassName,
@@ -40,7 +43,8 @@ export function QuantityInput({
   }, [value]);
 
   function clamp(next: number) {
-    return Math.min(MAX_QUANTITY, Math.max(1, Math.floor(next)));
+    const upper = typeof max === "number" && max >= 1 ? Math.min(max, MAX_QUANTITY) : MAX_QUANTITY;
+    return Math.min(upper, Math.max(1, Math.floor(next)));
   }
 
   function commit() {

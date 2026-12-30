@@ -24,6 +24,7 @@ import type {
 
 import { cache } from "react";
 import { normalizePricingOptions, type ActiveDiscount } from "@/lib/pricing";
+import { withDerivedStockStatus } from "@/lib/stock";
 
 // cache: "no-store" → Next.js bu istekleri asla önbelleğe almaz, Studio'da
 // yapılan her değişiklik (Publish edildiği anda) sitede hemen görünür.
@@ -43,11 +44,17 @@ export const getActiveDiscounts = cache(async (): Promise<ActiveDiscount[]> => {
   }
 });
 
-async function withPricing<T extends Parameters<typeof normalizePricingOptions>[0]>(
-  products: T[]
-): Promise<T[]> {
+async function withPricing<
+  T extends Parameters<typeof normalizePricingOptions>[0] & {
+    stockStatus?: string;
+    stockQuantity?: number | null;
+    colorOptions?: { _key: string; stockQuantity?: number | null }[] | null;
+  },
+>(products: T[]): Promise<T[]> {
   const discounts = await getActiveDiscounts();
-  return products.map((product) => normalizePricingOptions(product, discounts));
+  return products.map((product) =>
+    withDerivedStockStatus(normalizePricingOptions(product, discounts))
+  );
 }
 
 export async function getCategories(): Promise<Category[]> {

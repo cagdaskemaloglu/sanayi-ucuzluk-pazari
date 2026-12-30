@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { urlForImage } from "@/lib/sanity/image";
@@ -6,11 +9,14 @@ import { MobileQuickAdd } from "@/components/features/catalog/mobile-quick-add";
 import { ShippingDayBadge } from "@/components/features/product/shipping-day-badge";
 import type { ProductListItem } from "@/lib/sanity/types";
 
+// Ürün kartı. Renk seçenekli üründe seçilen renge fotoğraf tanımlıysa
+// kartın fotoğrafı o renge geçer (sepete de o rengin fotoğrafı gider).
 export function ProductCard({ product }: { product: ProductListItem }) {
   const isOutOfStock = product.stockStatus === "out_of_stock";
-  const imageUrl = product.mainImage
-    ? urlForImage(product.mainImage).width(400).height(400).url()
-    : null;
+  const [colorKey, setColorKey] = useState<string | null>(null);
+  const colorImage = product.colorOptions?.find((color) => color._key === colorKey)?.images?.[0];
+  const image = colorImage ?? product.mainImage;
+  const imageUrl = image ? urlForImage(image).width(400).height(400).url() : null;
 
   const purchaseProps = {
     categoryIds: [product.category?._id, product.category?.parent?._id].filter(
@@ -23,6 +29,10 @@ export function ProductCard({ product }: { product: ProductListItem }) {
     pricingOptions: product.pricingOptions,
     isOutOfStock,
     vatRate: product.vatRate,
+    stockQuantity: product.stockQuantity,
+    colorOptions: product.colorOptions,
+    selectedColorKey: colorKey,
+    onColorChange: setColorKey,
   };
 
   return (

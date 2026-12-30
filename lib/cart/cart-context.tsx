@@ -53,6 +53,14 @@ const initialState: CartState = {
   isOpen: false,
 };
 
+// Stok sınırı (sepete eklendiği andaki stok). Sunucu ödeme başlarken güncel
+// stoğu ayrıca kontrol eder.
+function capQuantity(quantity: number, maxQuantity?: number | null): number {
+  return typeof maxQuantity === "number" && maxQuantity >= 1
+    ? Math.min(quantity, maxQuantity)
+    : quantity;
+}
+
 function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case "HYDRATE":
@@ -76,7 +84,11 @@ function cartReducer(state: CartState, action: CartAction): CartState {
           ...state,
           items: state.items.map((item) =>
             item.id === action.payload.id
-              ? { ...item, quantity: item.quantity + quantity }
+              ? {
+                  ...item,
+                  ...action.payload,
+                  quantity: capQuantity(item.quantity + quantity, action.payload.maxQuantity),
+                }
               : item
           ),
           isOpen: true,
@@ -85,7 +97,10 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 
       return {
         ...state,
-        items: [...state.items, { ...action.payload, quantity }],
+        items: [
+          ...state.items,
+          { ...action.payload, quantity: capQuantity(quantity, action.payload.maxQuantity) },
+        ],
         isOpen: true,
       };
     }
@@ -109,7 +124,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         ...state,
         items: state.items.map((item) =>
           item.id === action.payload.id
-            ? { ...item, quantity: action.payload.quantity }
+            ? { ...item, quantity: capQuantity(action.payload.quantity, item.maxQuantity) }
             : item
         ),
       };
